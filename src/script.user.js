@@ -1821,14 +1821,12 @@ domains.add(["ouo.io", "ouo.press"], generics.haste(), {
             event.preventDefault();
             const id = event.destination.url.split("/").at(-1);
 
-            const res = await net.post(`https://ouo.io/xreallcygo/${id}`, {
-                data: `_token=${token}`,
-            });
+            const res = await net.post(`https://ouo.io/xreallcygo/${id}`, new URLSearchParams({ _token: token }));
 
             const shortlink = sessionStorage.getItem("acs-shortlink");
             const destination = new URL(res.url);
 
-            if (bypass.trusted(destination.host)) bypass.save(shortlink, destination.href);
+            if (bypass.trusted(destination.hostname)) bypass.save(shortlink, destination.href);
         });
     },
     continue() {
