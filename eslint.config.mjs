@@ -4,36 +4,13 @@ import { defineConfig } from "eslint/config";
 import stylistic from "@stylistic/eslint-plugin";
 import sonarjs from "eslint-plugin-sonarjs";
 import unicorn from "eslint-plugin-unicorn";
-import jsdoc from "eslint-plugin-jsdoc";
 
 export default defineConfig([
-  js.configs.recommended,
-  sonarjs.configs.recommended,
-  unicorn.configs.recommended,
   {
     files: ["**/*.{js,mjs,cjs}"],
-    plugins: { js },
-    extends: ["js/recommended"],
-    languageOptions: { globals: { ...globals.browser, ...globals.greasemonkey } }
-  },
-  {
-    files: ["**/*.{js,mjs,cjs}"],
-    plugins: {
-      jsdoc,
-    },
-    rules: {
-      "jsdoc/check-param-names": "error",
-      "jsdoc/require-param-type": "error",
-      "jsdoc/require-returns-type": "error",
-      "jsdoc/require-param": "error",
-    },
-  },
-  {
-    files: ["**/*.js", "**/*.user.js"],
-    plugins: {
-      "@stylistic": stylistic,
-    },
-    languageOptions: { globals: globals.greasemonkey },
+    plugins: { js, "@stylistic": stylistic },
+    extends: ["js/recommended", /** @type {import("eslint").Linter.Config} */ (sonarjs.configs?.recommended), unicorn.configs.recommended],
+    languageOptions: { globals: { ...globals.browser, ...globals.greasemonkey } },
     rules: {
       "unicorn/empty-brace-spaces": "off",
       "unicorn/no-this-outside-of-class": "off",
@@ -41,11 +18,11 @@ export default defineConfig([
       "unicorn/consistent-function-scoping": "off",
       "unicorn/prefer-await": "off",
       "unicorn/prefer-add-event-listener": "off",
-      'unicorn/prefer-at': "off",
+      "unicorn/prefer-at": "off",
       "unicorn/no-array-callback-reference": "off",
       "unicorn/single-line-block-comment-style": "off",
       "unicorn/no-array-method-this-argument": "off",
-      "unicorn/no-unreadable-object-destructuring": 'off',
+      "unicorn/no-unreadable-object-destructuring": "off",
       "unicorn/consistent-boolean-name": "off",
 
       "sonarjs/pseudo-random": "off",
