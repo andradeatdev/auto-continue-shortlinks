@@ -13,6 +13,7 @@ A lista completa de hosts suportados.
 | aknewz.xyz | — | — |
 | apkadmin.com | — | — |
 | avnsgames.com | — | — |
+| biosjourney.com | — | — |
 | bit.ly | — | — |
 | blog.adlink.click | — | — |
 | boost.ink | — | — |
@@ -29,8 +30,10 @@ A lista completa de hosts suportados.
 | cuttlinks.com | — | — |
 | cuttty.com | — | — |
 | djxmaza.in | ✅ | — |
+| echo.cararabic.com | — | — |
 | eduify.app | — | — |
 | en.mrproblogger.com | — | ✅ |
+| esladvice.com | — | — |
 | exe-links.com | — | — |
 | exe-urls.com | — | — |
 | exego.app | — | — |
@@ -38,6 +41,7 @@ A lista completa de hosts suportados.
 | exnion.com | — | — |
 | fc-lc.xyz | — | — |
 | filespayouts.com | ✅ | — |
+| filestore.me | — | — |
 | financeehelp.com | ✅ | — |
 | financeguidz.com | ✅ | — |
 | gamescrate.app | — | — |
@@ -45,6 +49,7 @@ A lista completa de hosts suportados.
 | go.fakta.id | — | — |
 | gujjukhabar.in | ✅ | — |
 | icutlink.com | — | — |
+| imagec.at | — | — |
 | inshorturl.in | — | — |
 | intercelestial.com | — | ✅ |
 | invest.datapendidikan.com | — | — |
@@ -55,6 +60,8 @@ A lista completa de hosts suportados.
 | mahitimanch.in | — | — |
 | modsfire.com | ✅ | — |
 | nerventualken.com | — | — |
+| noble.ogrenciyardim.net | — | — |
+| noble.resultlogin.com.bd | — | — |
 | oii.io | — | — |
 | oii.la | — | ✅ |
 | ouo.io | ✅ | — |
@@ -62,9 +69,11 @@ A lista completa de hosts suportados.
 | pahe.ink | — | — |
 | pahe.plus | — | ✅ |
 | pdfhindibook.com | ✅ | — |
+| prime.poetryinurdu.pk | — | — |
 | rekonise.com | — | — |
 | safefileku.com | ✅ | — |
 | safelinkearn.com | — | — |
+| shortlink.click | — | — |
 | shrinkme.click | — | — |
 | smartfeecalculator.com | ✅ | — |
 | speedy-links.com | — | — |

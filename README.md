@@ -7,7 +7,7 @@
 [![Greasy Fork installs](https://img.shields.io/greasyfork/dt/593212?style=flat-square&label=installs)](https://greasyfork.org/scripts/593212)
 [![Greasy Fork rating](https://img.shields.io/greasyfork/rating-count/593212?style=flat-square&label=rating)](https://greasyfork.org/scripts/593212)
 [![License](https://img.shields.io/github/license/andradeatdev/auto-continue-shortlinks?style=flat-square&logo=gnu)](LICENSE)
-[![Supported hosts](https://img.shields.io/badge/hosts-78%20supported-2EA44F?style=flat-square)](HOSTS.md)
+[![Supported hosts](https://img.shields.io/badge/hosts-87%20supported-2EA44F?style=flat-square)](HOSTS.md)
 
 > **Want support for a new site?** Comment on the [Site requests thread](https://github.com/andradeatdev/auto-continue-shortlinks/discussions/10).   
 > Something stopped working? Use **Report URL issue** in the script menu.
