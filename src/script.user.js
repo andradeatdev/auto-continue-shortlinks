@@ -69,6 +69,16 @@
 // @match              https://pixq.online/*
 // @match              https://xdue.online/*
 // 
+// @match              https://echo.cararabic.com/*
+// @match              https://prime.poetryinurdu.pk/*
+// @match              https://esladvice.com/*
+// @match              https://noble.resultlogin.com.bd/*
+// @match              https://noble.ogrenciyardim.net/*
+// @match              https://biosjourney.com/*
+// 
+// @match              https://shortlink.click/*
+// @match              https://imagec.at/*
+// 
 // @match              https://linkjust.com/*
 // @match              https://primepropertynow.com/*
 // 
@@ -157,6 +167,7 @@
 // @match              https://anon.to/*
 // @match              https://devuploads.com/*
 // @match              https://datavaults.co/*
+// @match              https://filestore.me/*
 // 
 // @run-at             document-start
 // @icon               https://www.google.com/s2/favicons?domain=pahe.ink
@@ -2630,6 +2641,30 @@ domains.add(["pixq.online", "xdue.online"], {
     },
 });
 
+domains.add(["echo.cararabic.com", "prime.poetryinurdu.pk", "esladvice.com", "noble.resultlogin.com.bd", "noble.ogrenciyardim.net", "biosjourney.com"], generics.visible, {
+    continue() {
+        el.click(captcha.turnstile("#sf-go-btn:not([disabled])"), { match: { visible: true } });
+        el.click(".sflink-btn-next:not([disabled])", { match: { visible: true }, limit: 30, wait: 100, scroll: true });
+    },
+    patcher() {
+        el.hide("#delulu-overlay");
+    },
+});
+
+domains.add("shortlink.click", {
+    continue() {
+        el.click("input#gw-human");
+        el.click("#gw-continue:not([disabled])");
+        el.click(".gw-btn-go");
+    },
+});
+
+domains.add("imagec.at", {
+    continue() {
+        el.click("#slg-continue:not([disabled])", { count: 20 });
+    },
+});
+
 domains.add("down.mdiaload.com", generics.antiAdbCore, {
     continue() {
         el.click("#download a[href][title='Free Download']");
@@ -2844,5 +2879,27 @@ domains.add("katfile.co", {
     },
     patcher() {
         el.hide("#kfPrem, .kf-shorts-promo, .kf-dl2-side");
+    },
+});
+
+domains.add("filestore.me", {
+    continue() {
+        el.click("#method_free[value='Free Download']");
+
+        dom.find("td input.captcha_code").then(async node => {
+            const tdParent = node.closest("td");
+            if (!tdParent) return;
+
+            const captchaCodeNode = tdParent.previousElementSibling;
+            if (!captchaCodeNode) return;
+
+            const spans = [...captchaCodeNode.querySelectorAll("span")];
+            spans.sort((a, b) => parseInt(getComputedStyle(a).paddingLeft) - parseInt(getComputedStyle(b).paddingLeft));
+
+            const captchaCode = spans.map(span => span.textContent).join("");
+            node.value = captchaCode;
+
+            el.click("#downloadbtn:not([disabled])");
+        });
     },
 });
