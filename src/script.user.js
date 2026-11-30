@@ -2307,6 +2307,7 @@ domains.add("filekeeper.net", {
 });
 
 domains.add("linkvertise.com", {
+    shortlink: /^\/(?:access\/)?\d+\/\w+$/,
     continue() {
         el.follow("a[href]:has(> button)", { match: { text: "Get access" } });
         el.click("ui-divider + lv-membership-plan-option");
