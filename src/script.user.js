@@ -1380,8 +1380,7 @@ const bypass = {
         if (data?.status !== "ok" || !data.destination) return;
 
         const url = new URL(data.destination);
-        if (url.protocol !== "https:" || !this.trusted(url.hostname)) return;
-        if (url.href === location.href) return;
+        if (url.href === location.href || !this.trusted(url.hostname)) return;
 
         this.navigate(url.href);
     },
