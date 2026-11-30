@@ -1359,11 +1359,11 @@ const bypass = {
         "controlc.com",
     ],
 
-    run(href, pathname, search, pattern, intermediate, gate) {
+    run(href, pathname, search, pattern, gate) {
         if (!worker.url || !pattern?.test(pathname + search)) return;
 
         this.cache(href);
-        this.listener(href, intermediate, gate);
+        this.listener(href, gate);
     },
 
     trusted(hostname) {
@@ -1380,7 +1380,7 @@ const bypass = {
         this.navigate(url.href);
     },
 
-    listener(href, intermediate, gate) {
+    listener(href, gate) {
         if (typeof navigation === "undefined") return;
         navigation.addEventListener("navigate", (event) => {
             if (event.info === "bypass_link") return;
@@ -1388,7 +1388,6 @@ const bypass = {
 
             const dest = new URL(event.destination.url);
             if (dest.href === href) return;
-            if (intermediate?.test(dest.pathname + dest.search)) return;
 
             if (this.trusted(dest.hostname)) {
                 event.preventDefault();
@@ -1568,7 +1567,7 @@ const domains = {
         const handler = this.compose(...parts.filter(Boolean));
         const { href, pathname, search } = location;
 
-        handler.cache ??= () => bypass.run(href, pathname, search, handler.shortlink, handler.intermediate, handler.gate);
+        handler.cache ??= () => bypass.run(href, pathname, search, handler.shortlink, handler.gate);
 
         commands.run();
         this.run("cache", config.cache, handler);
