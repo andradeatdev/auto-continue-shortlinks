@@ -1027,19 +1027,9 @@ const frame = {
 // ===== L2 — API: dom, attr, prop, el, captcha, worker, bypass =====
 
 const dom = {
-    watch(target, handler, spec = {}) {
-        const { match, limit: max, root = document } = spec;
-        let nodes;
+    watch(selector, handler, spec = {}) {
+        const { match, limit = Infinity, root = document } = spec;
 
-        if (typeof target !== "string") {
-            nodes = target instanceof Node ? [target] : [...target ?? []].filter(Boolean);
-        }
-
-        if (nodes?.length === 0) {
-            return handle.make({ applied: false });
-        }
-
-        const limit = max ?? (nodes ? nodes.length : Infinity);
         const seen = new WeakSet();
 
         let handled = 0;
@@ -1061,7 +1051,7 @@ const dom = {
         };
 
         const sweep = async () => {
-            const found = this.select(target, { match, root });
+            const found = this.select(selector, { match, root });
 
             for (const node of found) {
                 if (isStopped) break;
@@ -1095,7 +1085,7 @@ const dom = {
         return watcher;
     },
 
-    find(target, spec = {}) {
+    find(selector, spec = {}) {
         const { match, timeout = 0, root } = spec;
         const { promise, resolve, reject } = Promise.withResolvers();
 
@@ -1105,11 +1095,11 @@ const dom = {
         if (timeout > 0) {
             timer = setTimeout(() => {
                 stop();
-                reject(new Error(`Timeout of ${timeout}ms reached waiting for: ${typeof target === "string" ? target : "<element>"}`));
+                reject(new Error(`Timeout of ${timeout}ms reached waiting for: ${typeof selector === "string" ? selector : "<element>"}`));
             }, timeout);
         }
 
-        const watcher = this.watch(target, node => {
+        const watcher = this.watch(selector, node => {
             clearTimeout(timer);
             resolve(node);
             return { stop: true };
@@ -1128,13 +1118,7 @@ const dom = {
 
     *select(target, spec = {}) {
         const { match, root = document } = spec;
-        let nodes;
-
-        if (typeof target === "string") {
-            nodes = shadow.select(target, root);
-        } else {
-            nodes = target instanceof Node ? [target] : [...target ?? []].filter(Boolean);
-        }
+        const nodes = shadow.select(target, root);
 
         for (const node of nodes) {
             if (node?.isConnected && matcher.node(node, match)) yield node;
@@ -1201,7 +1185,7 @@ const el = {
         const init = { bubbles: true, cancelable: true, composed: true, view: win, ...event };
         let remaining = limit;
 
-        return dom.watch(target, async (node) => {
+        return this.handle(target, async (node) => {
             if (wait > 0) {
                 await safe.sleep(wait);
                 if (!node.isConnected || !matcher.node(node, match)) return { continue: true };
@@ -1217,19 +1201,19 @@ const el = {
     scroll(target, spec = {}) {
         const { behavior = "smooth", block = "center", inline = "center", limit = 1, match } = spec;
 
-        return dom.watch(target, node => node.scrollIntoView({ behavior, block, inline }), { limit, match });
+        return this.handle(target, node => node.scrollIntoView({ behavior, block, inline }), { limit, match });
     },
 
     remove(target, spec = {}) {
         const { limit, match } = spec;
 
-        return dom.watch(target, node => node.remove(), { limit, match });
+        return this.handle(target, node => node.remove(), { limit, match });
     },
 
     stash(target, spec = {}) {
         const { limit = 1, match } = spec;
 
-        return dom.watch(target, node => {
+        return this.handle(target, node => {
             const wrapper = document.createElement("div");
 
             wrapper.style.cssText = `
@@ -1247,7 +1231,7 @@ const el = {
         const { limit, match, root } = spec;
         const { scopes } = ctx.of("hide", { scopes: new WeakSet() });
 
-        return dom.watch(target, node => {
+        return this.handle(target, node => {
             const scope = node.getRootNode?.() ?? document;
             const container = scope.nodeType === 9 ? scope.documentElement : scope;
 
@@ -1267,11 +1251,24 @@ const el = {
     follow(target, spec = {}) {
         const { attr: name = "href", limit = 1, match } = spec;
 
-        return dom.watch(target, node => {
+        return this.handle(target, node => {
             const value = safe.url(node.getAttribute(name));
             if (!value || value === location.href) return { continue: true };
             location.assign(value);
         }, { limit, match: { attrs: { [name]: true }, ...match } });
+    },
+
+    handle(target, handler, spec = {}) {
+        const { match } = spec;
+
+        if (target instanceof Node) {
+            if (!matcher.node(target, match)) return handle.make({ applied: false });
+
+            const done = Promise.resolve(safe.run(() => handler(target)));
+            return handle.make({ done });
+        }
+
+        return dom.watch(target, handler, spec);
     },
 };
 
