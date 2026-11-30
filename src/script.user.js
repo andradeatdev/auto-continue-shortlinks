@@ -1608,7 +1608,7 @@ storage.migrate();
 const generics = {
     haste: (options) => ({
         patcher() {
-            hook.haste(options);
+            hook.haste({ ...options, when() { return !new Error("get stack").stack.includes("https://challenges.cloudflare.com/turnstile/v0/api.js"); } });
         },
     }),
     visible: {
