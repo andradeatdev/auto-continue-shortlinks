@@ -2234,7 +2234,7 @@ domains.add("blog.adlink.click", generics.getLink);
 
 domains.add("bit.ly", {
     continue() {
-        el.click(`#${CSS.escape("action:continue")}`);
+        el.follow(`a#${CSS.escape("action:continue")}`);
     },
 });
 
