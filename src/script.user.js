@@ -1826,7 +1826,7 @@ domains.add(["ouo.io", "ouo.press"], generics.haste(), {
             const shortlink = sessionStorage.getItem("acs-shortlink");
             const destination = new URL(res.url);
 
-            if (bypass.trusted(destination.hostname)) bypass.save(shortlink, destination.href);
+            bypass.save(shortlink, destination.href);
         });
     },
     continue() {
