@@ -20,6 +20,7 @@
 - [Aceleração de timer](#aceleração-de-timer)
 - [Privacidade](#privacidade)
 - [Menu do script](#menu-do-script)
+- [Scripts relacionados](#scripts-relacionados)
 - [Limitações](#limitações)
 - [Solução de problemas](#solução-de-problemas)
 - [Reportar problemas / Pedir novo host](#reportar-problemas--pedir-novo-host)
@@ -68,6 +69,10 @@ Se o seu gerenciador de userscripts suportar comandos de menu, as seguintes opç
 | **▶ Support a new shortlink/host** | Abre o formulário **site request** do GitHub em uma nova aba. | – |
 
 Os três toggles mostram o estado com um ícone: **✔** ativo, **✘** desligado, **–** desativado globalmente. Clicar em um toggle altera o estado e recarrega a página atual. Os dois comandos **▶** apenas abrem um formulário: não têm estado e não recarregam a página.
+
+## Scripts relacionados
+
+- [City - Auto Use Bypasses](https://github.com/andradeatdev/auto-use-bypasses) — usa o bypass.city e bypasses semelhantes em shortlinks.
 
 ## Limitações
 

@@ -20,6 +20,7 @@
 - [Timer Acceleration](#timer-acceleration)
 - [Privacy](#privacy)
 - [Script Menu](#script-menu)
+- [Related Scripts](#related-scripts)
 - [Limitations](#limitations)
 - [Troubleshooting](#troubleshooting)
 - [Report an Issue / Request a New Host](#report-an-issue--request-a-new-host)
@@ -68,6 +69,10 @@ If your userscript manager supports menu commands, the following options are ava
  
 The three toggles show their state with an icon: **✔** active, **✘** off, **–** disabled globally. Clicking a toggle changes it and reloads the current page. The two **▶** commands only open a form: they have no state and don't reload the page.
  
+## Related Scripts
+
+- [City - Auto Use Bypasses](https://github.com/andradeatdev/auto-use-bypasses) — uses bypass.city and similar bypasses in shortlinks.
+
 ## Limitations
  
 - This script **does not solve CAPTCHAs**. It only automates clicks, removes unnecessary elements and performs other simple actions. **You still need to solve the CAPTCHA manually.** See [CAPTCHAS.md](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/docs/CAPTCHAS.md), including how to use the hCaptcha accessibility cookie.
