@@ -1320,13 +1320,7 @@ const worker = {
 
 const bypass = {
     SLUG_PATTERN: /^\/[A-Za-z0-9_-]{3,}$/,
-    gatePatterns: {
-        "tpi.li": /^\/r\/[^/]+\/.+$/,
-        "oii.la": /^\/r\/[^/]+\/.+$/,
-        "srnky.com": /^\/r\/[^/]+\/.+$/,
-        "clksz.com": /^\/r\/[^/]+\/.+$/,
-        "aii.sh": /^\/r\/[^/]+\/.+$/,
-    },
+    GATE_PATTERN: /^\/r\/[^/]+\/.+$/,
     finalDomains: [
         "send.now",
         "1fichier.com",
@@ -1362,13 +1356,14 @@ const bypass = {
         "megaup.net",
         "nitroflare.com",
         "modsfire.com",
+        "controlc.com",
     ],
 
-    run(href, pathname, search, pattern) {
+    run(href, pathname, search, pattern, intermediate, gate) {
         if (!worker.url || !pattern?.test(pathname + search)) return;
 
         this.cache(href);
-        this.listener(href);
+        this.listener(href, intermediate, gate);
     },
 
     trusted(hostname) {
@@ -1385,7 +1380,7 @@ const bypass = {
         this.navigate(url.href);
     },
 
-    listener(href) {
+    listener(href, intermediate, gate) {
         if (typeof navigation === "undefined") return;
         navigation.addEventListener("navigate", (event) => {
             if (event.info === "bypass_link") return;
@@ -1393,6 +1388,7 @@ const bypass = {
 
             const dest = new URL(event.destination.url);
             if (dest.href === href) return;
+            if (intermediate?.test(dest.pathname + dest.search)) return;
 
             if (this.trusted(dest.hostname)) {
                 event.preventDefault();
@@ -1400,15 +1396,14 @@ const bypass = {
                 return;
             }
 
-            if (this.gate(dest)) {
+            if (this.gate(dest, gate)) {
                 event.preventDefault();
                 this.follow(href, dest.href);
             }
         });
     },
 
-    gate(dest) {
-        const pattern = this.gatePatterns[dest.hostname];
+    gate(dest, pattern) {
         if (!pattern) return false;
 
         return pattern.test(dest.pathname + dest.search);
@@ -1573,7 +1568,7 @@ const domains = {
         const handler = this.compose(...parts.filter(Boolean));
         const { href, pathname, search } = location;
 
-        handler.cache ??= () => bypass.run(href, pathname, search, handler.shortlink);
+        handler.cache ??= () => bypass.run(href, pathname, search, handler.shortlink, handler.intermediate, handler.gate);
 
         commands.run();
         this.run("cache", config.cache, handler);
@@ -1786,6 +1781,7 @@ const generics = {
 
 domains.add(["tpi.li", "oii.la", "srnky.com", "clksz.com", "aii.sh"], generics.antiAdbCore, generics.pahe, generics.visible, {
     shortlink: bypass.SLUG_PATTERN,
+    gate: bypass.GATE_PATTERN,
     patcher() {
         attr.remove(":is(html, body)[style]", "style", { limit: 10 });
         hook.apply(win.Object, "getOwnPropertyDescriptor", ({ args: [obj, prop], call }) => {
@@ -1811,6 +1807,8 @@ domains.add(["financeehelp.com", "cloudhostt.com", "mortgageln.com", "financegui
 });
 
 domains.add(["ouo.io", "ouo.press"], generics.haste(), {
+    shortlink: /^\/(?:go\/)?\w+$/,
+    intermediate: /^\/go\/\w+\/?$/,
     continue() {
         el.click("#btn-main:not(.disabled)");
         el.click(captcha.turnstile("#invisibleCaptchaShortlink"));
