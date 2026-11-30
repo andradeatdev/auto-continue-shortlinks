@@ -489,6 +489,7 @@ const net = {
                 status: response.status,
                 url: response.finalUrl ?? url,
                 data: response.response,
+                raw: response,
             }),
             onerror: (failure) => resolve(fail(failure?.error || "falha de rede")),
             ontimeout: () => resolve(fail("timeout")),
@@ -1806,8 +1807,30 @@ domains.add(["financeehelp.com", "cloudhostt.com", "mortgageln.com", "financegui
 });
 
 domains.add(["ouo.io", "ouo.press"], generics.haste(), {
-    shortlink: /^\/(?:go\/)?\w+$/,
-    intermediate: /^\/go\/\w+\/?$/,
+    shortlink: bypass.SLUG_PATTERN,
+    cache() {
+        if (this.shortlink.test(location.pathname + location.search)) {
+            bypass.cache(location.href);
+            sessionStorage.setItem("acs-shortlink", location.href);
+        }
+
+        navigation.addEventListener("navigate", async event => {
+            const token = event.formData?.get("_token");
+            if (!token) return;
+
+            event.preventDefault();
+            const id = event.destination.url.split("/").at(-1);
+
+            const res = await net.post(`https://ouo.io/xreallcygo/${id}`, {
+                data: `_token=${token}`,
+            });
+
+            const shortlink = sessionStorage.getItem("acs-shortlink");
+            const destination = new URL(res.url);
+
+            if (bypass.trusted(destination.host)) bypass.save(shortlink, destination.href);
+        });
+    },
     continue() {
         el.click("#btn-main:not(.disabled)");
         el.click(captcha.turnstile("#invisibleCaptchaShortlink"));
