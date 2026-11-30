@@ -12,43 +12,43 @@
 
 ## Manual action required
 
-This script **does not solve CAPTCHAs** and has no plans to. It only automates clicks, removes unnecessary elements and performs other simple actions on shortlink pages.
+This script **doesn't solve CAPTCHAs**, and that isn't on the roadmap. It clicks, removes clutter and handles other simple steps on shortlink pages.
 
-Whenever a shortlink shows a CAPTCHA, **you need to solve it manually**. After you solve it, the script continues the process on its own.
+When a shortlink shows a CAPTCHA, **you solve it yourself**. Once you do, the script picks up where it left off.
 
 ## hCaptcha
 
-Many of the supported hosts use [hCaptcha](https://www.hcaptcha.com/).
+A lot of supported hosts use [hCaptcha](https://www.hcaptcha.com/).
 
 ### Accessibility cookie
 
-hCaptcha offers an accessibility option that can reduce or remove the need to solve visual challenges. After you register, hCaptcha gives you an encrypted cookie for your browser. Depending on each site's settings, the cookie lets you pass automatically or presents an accessibility challenge instead.
+hCaptcha has an accessibility option that can cut down or remove visual challenges. After you sign up, hCaptcha gives your browser an encrypted cookie. Depending on the site, it either lets you through automatically or shows an accessibility challenge instead.
 
-This feature is intended as an accommodation for people who have difficulty completing visual challenges. Check hCaptcha's own [accessibility page](https://www.hcaptcha.com/learning/accessibility/hcaptcha-accessibility/) to see whether it applies to you.
+The option is meant for people who have trouble with visual challenges. Check hCaptcha's own [accessibility page](https://www.hcaptcha.com/learning/accessibility/hcaptcha-accessibility/) to see if it applies to you.
 
 ### Setting it up
 
 1. Open <https://dashboard.hcaptcha.com/welcome_accessibility>.
-2. If you don't have an account yet, create one and verify your email. If you already have one, just log in.
-3. On the **Set Cookie** page, click the **Set Cookie** button.
-4. Visit a page that shows hCaptcha. You should now pass automatically or get an accessibility challenge.
+2. If you don't have an account, create one and verify your email. If you do, sign in.
+3. On the **Set Cookie** page, click **Set Cookie**.
+4. Open a page that shows hCaptcha. It should pass automatically or show an accessibility challenge.
 
 ![hCaptcha accessibility page](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/docs/images/hcaptcha-accessibility.png)
 
-Things to know:
+Keep in mind:
 
-- The cookie is stored **per browser/device**. If you use several devices, log in and click **Set Cookie** on each one.
-- The cookie must be **refreshed periodically**: log in and click **Set Cookie** again when the challenge comes back.
-- The cookie can be used several times per day, but it is not unlimited. hCaptcha says this method is strictly rate limited, and you may need to wait if unusual behavior is detected from your computer.
-- It only works while hCaptcha is allowed to set and read cookies on the sites you visit.
+- The cookie is stored **per browser/device**. If you use several devices, sign in and click **Set Cookie** on each one.
+- The cookie **expires**, so sign in and click **Set Cookie** again when the challenge comes back.
+- It can be used several times a day, but there's a limit. hCaptcha says the method is strictly rate limited and may ask you to wait if it sees unusual activity from your computer.
+- It only works when hCaptcha can set and read cookies on the site you're visiting.
 
 ### If the challenge still appears
 
-The accessibility cookie is a cross-site cookie (it belongs to `hcaptcha.com` but is read on other sites), so privacy tools often block it:
+The accessibility cookie is a cross-site cookie: it belongs to `hcaptcha.com` but is read on other sites. Privacy tools often block it:
 
 - **Ad blockers and privacy extensions** (uBlock Origin, AdGuard, etc.): allow `hcaptcha.com` and `*.hcaptcha.com`.
-- **Firefox:** if Enhanced Tracking Protection has the cookie option set to **Isolate cross-site cookies**, the CAPTCHA iframe will not send the accessibility cookie. In that case you may need to set cookies to **Allow all cookies**, or turn off Enhanced Tracking Protection for the `hcaptcha.com` domain and for the site where you are completing the CAPTCHA.
-- **Safari and Brave:** these block cross-site cookies by default. Allow cookies for `hcaptcha.com` or turn off cross-site tracking prevention (hCaptcha's accessibility page has instructions).
-- **Cookie expired:** log in to the hCaptcha dashboard and click **Set Cookie** again.
+- **Firefox:** if Enhanced Tracking Protection is set to **Isolate cross-site cookies**, the CAPTCHA iframe won't send the accessibility cookie. Use **Allow all cookies**, or turn off Enhanced Tracking Protection for `hcaptcha.com` and for the site where you're solving the CAPTCHA.
+- **Safari and Brave:** both block cross-site cookies by default. Allow cookies from `hcaptcha.com` or turn off cross-site tracking prevention (hCaptcha's accessibility page has the steps).
+- **Cookie expired:** sign in to the hCaptcha dashboard and click **Set Cookie** again.
 
-For other problems, contact hCaptcha support through their accessibility page.
+For anything else, contact hCaptcha support through their accessibility page.

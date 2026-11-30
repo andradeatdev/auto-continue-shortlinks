@@ -2,7 +2,7 @@
 
 [English](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/docs/HOSTS.md) · **Português (BR)**
 
-A lista completa de hosts suportados.
+Todos os hosts suportados pelo script.
 
 ## Hosts
 
@@ -96,14 +96,14 @@ A lista completa de hosts suportados.
 | xut.io | — | — |
 | zdrive.to | — | — |
 
-- **acelera o timer** — ✅ significa que o script consegue encurtar a contagem do site; — significa que a contagem é validada no servidor e precisa rodar por inteiro.
-- **usa o cache** — ✅ significa que os shortlinks desse host usam o cache do worker.
+- **acelera o timer** — ✅ significa que o script encurta a contagem. — significa que o site valida o timer no servidor e a contagem precisa rodar até o fim.
+- **usa o cache** — ✅ significa que os shortlinks desse host usam o cache compartilhado.
 
 ## Hosts finais (destinos)
 
-Quando a sua navegação termina em um destes hosts, o script registra qual shortlink levou até
-lá, para a próxima visita ir direto ao destino. `pahe.plus`, `ouo.io` e `ouo.press` também
-aparecem na tabela acima: são shortlinks **e** destinos.
+Quando você chega a um destes hosts, o script salva qual shortlink levou até lá. Na próxima
+visita, você vai direto ao destino. `pahe.plus`, `ouo.io` e `ouo.press` também aparecem acima:
+funcionam como shortlinks **e** destinos.
 
 | Host | O que é | Observações |
 | --- | --- | --- |
@@ -118,4 +118,4 @@ aparecem na tabela acima: são shortlinks **e** destinos.
 | ouo.io | shortlink | também automatizado pelo próprio template |
 | ouo.press | shortlink | também automatizado pelo próprio template |
 
-- Os pares "shortlink → destino" vão para o cache compartilhado; nada mais da visita é enviado.
+- Vai para o cache compartilhado só o par "shortlink → destino". Nada mais da visita é enviado.

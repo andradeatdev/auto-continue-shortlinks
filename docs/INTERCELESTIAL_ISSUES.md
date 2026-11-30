@@ -2,7 +2,7 @@
 
 **English** · [Português (BR)](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/docs/INTERCELESTIAL_ISSUES.pt-BR.md)
 
-Host-specific problems and fixes for intercelestial.com. For general problems, see [TROUBLESHOOTING.md](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/docs/TROUBLESHOOTING.md).
+Problems and fixes specific to intercelestial.com. For anything else, see [TROUBLESHOOTING.md](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/docs/TROUBLESHOOTING.md).
 
 ## Table of Contents
 
@@ -19,7 +19,7 @@ Host-specific problems and fixes for intercelestial.com. For general problems, s
 
 ![Intercelestial — skipping the "Tap Continue to go on" page](https://github.com/user-attachments/assets/99f00c4c-ea91-47ca-8ca2-f1f033ee3ec5)
 
-The page is returned when the backend server doesn't receive the `Sec-Fetch-User: ?1` header. The browser only sends it when the user interacts with the page, or when an API or extension modifies the request headers.
+The site serves the "Tap Continue to go on" page when its server doesn't receive `Sec-Fetch-User: ?1`. A browser sends that header after a real interaction, or when an extension sets it.
 
 ### 1. Install a header-injection extension
 
@@ -43,29 +43,29 @@ The page is returned when the backend server doesn't receive the `Sec-Fetch-User
 - Domain: `intercelestial.com`
 - Modify **request** headers, action **set**:
   - `Sec-Fetch-User: ?1` — the only one strictly needed.
-  - `Sec-Fetch-Mode: navigate`, `Sec-Fetch-Dest: document` and `Sec-Fetch-Site: same-origin` — optional. The browser already sends these on native submits; setting them makes the rule independent of how the POST is triggered.
+  - The other three are optional: `Sec-Fetch-Mode: navigate`, `Sec-Fetch-Dest: document` and `Sec-Fetch-Site: same-origin`. Your browser already sends them on normal submits; setting them just makes the rule work no matter how the form is sent.
 
 > [!WARNING]
 > **Keep the rule scoped to `intercelestial.com`. Never make it global.**
-> `Sec-Fetch-User: ?1` asserts that a user gesture started the navigation. Forging it for all origins misrepresents user activation to every site you visit, and can break hosts that use these headers for their own heuristics.
+> `Sec-Fetch-User: ?1` says a real user started the navigation. Setting it everywhere tells every site something false and can break sites that use these headers for their own checks.
 
 ### 3. Verify
 
-- **Without any header injection (default):** the gate ends on the "Tap Continue to go on" page, and one real tap completes it. This is the expected behavior and there is nothing to fix.
-- **With the injection (extension):** the gate redirects straight to the destination, with no Tap page and no extra click.
-- **Either way**, a "Please turn off the auto-click script" response means a purely programmatic submit reached the server (missing `?1` **and** implausible behavior fields).
+- **No injection (default):** the gate lands on "Tap Continue to go on" and one real tap finishes it. That's normal; nothing needs fixing.
+- **With the extension:** the gate goes straight to the destination. No Tap page, no extra click.
+- In both cases, "Please turn off the auto-click script" means the request reached the server without `?1` **and** with behavior fields that don't look human.
 
 ## Waterfox: "Ad blocker or auto-click script detected"
 
-If you use Waterfox with its built-in ad blocker, you may see this error:
+Waterfox's built-in ad blocker can trigger this error:
 
 > Ad blocker or auto-click script detected
 
 ### Why it happens
 
-The site makes a bait request to its backend to check whether the page can load an ad resource. The script patches the page's request API so it can re-issue that request when an extension blocks it, and the backend then sees an ad-enabled load.
+The site sends a bait request to check whether an ad can load. The script re-sends that request when an extension blocks it, so the site sees an ad-enabled page.
 
-Waterfox's built-in ad blocker also filters requests issued by extensions and userscripts, not only the ones made by the page itself. So the re-issued request is blocked as well, the backend never sees the bait answered, and the page returns the detection error even with this script installed.
+Waterfox also filters requests from extensions and userscripts, not just the page. It blocks the re-sent request too. The site never sees the answer and shows the detection error, even with this script installed.
 
 ### Fix: allow only the site's bait requests
 
@@ -75,18 +75,18 @@ Add this exception filter to the Waterfox built-in ad blocker:
 @@||intercelestial.com^$1p,xhr
 ```
 
-How the filter is built:
+What each part does:
 
-- `@@` makes it an exception (allow) rule.
-- `||intercelestial.com^` scopes it to this domain.
+- `@@` turns it into an allow rule.
+- `||intercelestial.com^` keeps it on this domain.
 - `$1p` limits it to first-party requests.
 - `xhr` limits it to XHR/`fetch` requests.
 
-Regular ads stay blocked: only the bait probe is let through.
+Ads stay blocked. Only the site's probe gets through.
 
 ### Is it only Waterfox?
 
-Open the same shortlink in another browser (Firefox, Brave, etc.) with the same userscript manager installed:
+Open the same shortlink in another browser (Firefox, Brave, etc.) with the same userscript manager:
 
-- **Detection also appears there:** the site changed its detection code, so it is not a Waterfox problem. Open an issue with the shortlink URL and the exact message.
-- **Detection appears only in Waterfox:** the browser's built-in ad blocker is filtering the requests. Apply the exception filter above (or disable the built-in ad blocker for `intercelestial.com`) and reload.
+- **It shows there too:** the site changed its detection. Open an issue with the shortlink URL and the exact message.
+- **Only in Waterfox:** the built-in ad blocker is filtering the requests. Use the exception filter above, or disable the built-in ad blocker for `intercelestial.com`, then reload.
