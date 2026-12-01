@@ -1326,11 +1326,13 @@ const bypass = {
         "1fichier.com",
         "1024tera.com",
         /^(\w+\.)?gdflix\.(\w+)$/,
+        /^(\w+\.)?gdlink\.(\w+)$/,
         "mega.nz",
         "vik1ngfile.site",
         "vikingfile.com",
         "pahe.plus",
         "filecrypt.cc",
+        "www.filecrypt.cc",
         "ouo.io",
         "ouo.press",
         /^rentry.(org|co)$/,
@@ -1359,6 +1361,7 @@ const bypass = {
         "controlc.com",
         "telegra.ph",
         "filedm.com",
+        /^(?:www\.)?dropbox.com$/,
     ],
 
     run(href, pathname, search, pattern, gate) {
