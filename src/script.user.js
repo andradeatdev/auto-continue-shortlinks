@@ -548,8 +548,7 @@ const observer = {
         this.isScheduled = true;
 
         const run = () => { if (this.isScheduled) this.flush(); };
-        requestAnimationFrame(run);
-        setTimeout(run, 200);
+        run();
     },
 
     observe() {
