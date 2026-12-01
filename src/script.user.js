@@ -2378,6 +2378,7 @@ domains.add("skrresults.com", generics.haste({ factor: 0.01 }), {
 });
 
 domains.add("rekonise.com", {
+    shortlink: /^\/[A-Za-z0-9_-]{3,}$/,
     continue() {
         el.click(".action-button:not([disabled])", { limit: 10 });
         el.click(":has(.all-done-row) .cta-button:not([disabled])", { wait: 2000 });
