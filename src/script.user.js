@@ -1842,7 +1842,7 @@ domains.add(["exeygo.com", "exe-links.com", "exe-urls.com", "exego.app", "exnion
     continue() {
         el.click("#free-submit-form #submit-button:not([disabled])");
         el.click(captcha.turnstile("#submit-button:not([disabled])"));
-        el.click(":has(#countdown[data-state='done']) #submit-button:not([disabled])");
+        el.click("#submit-button:not([disabled])");
     },
 });
 
