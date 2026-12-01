@@ -1358,6 +1358,8 @@ const bypass = {
         "nitroflare.com",
         "modsfire.com",
         "controlc.com",
+        "telegra.ph",
+        "filedm.com",
     ],
 
     run(href, pathname, search, pattern, gate) {
