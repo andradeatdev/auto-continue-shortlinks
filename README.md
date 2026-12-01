@@ -30,6 +30,13 @@
 
 This userscript handles shortlinks on pahe.ink and other sites that use the same hosts. It works with [Violentmonkey](https://violentmonkey.github.io/) and Tampermonkey. New hosts will be added over time.
 
+## Supporters
+
+Thanks to those who support this project:
+
+- Mikhail
+- Anonymous supporter
+
 ## Supported Hosts
 
 The full list is in [HOSTS.md](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/docs/HOSTS.md).
