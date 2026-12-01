@@ -1409,7 +1409,6 @@ const bypass = {
 
     gate(dest, pattern) {
         if (!pattern) return false;
-
         return pattern.test(dest.pathname + dest.search);
     },
 
@@ -1786,6 +1785,9 @@ const generics = {
 domains.add(["tpi.li", "oii.la", "srnky.com", "clksz.com", "aii.sh"], generics.antiAdbCore, generics.pahe, generics.visible, {
     shortlink: bypass.SLUG_PATTERN,
     gate: bypass.GATE_PATTERN,
+    continue() {
+        el.click("button:where(.btn-primary, .btn-success):not([disabled], .disabled)");
+    },
     patcher() {
         attr.remove(":is(html, body)[style]", "style", { limit: 10 });
         hook.apply(win.Object, "getOwnPropertyDescriptor", ({ args: [obj, prop], call }) => {
@@ -1793,20 +1795,17 @@ domains.add(["tpi.li", "oii.la", "srnky.com", "clksz.com", "aii.sh"], generics.a
             return prop === "isTrusted" && obj instanceof Event ? { ...desc, get: () => true } : desc;
         });
     },
-    continue() {
-        el.click("button:where(.btn-primary, .btn-success):not([disabled], .disabled)");
-    },
 });
 
-domains.add(["financeehelp.com", "cloudhostt.com", "mortgageln.com", "financeguidz.com", "techbixby.com", "loanbixby.com"], generics.haste(), {
+domains.add(["financeehelp.com", "cloudhostt.com", "mortgageln.com", "financeguidz.com", "techbixby.com", "loanbixby.com"], generics.haste(), generics.visible, {
+    continue() {
+        el.click("#startButton:not([style])", { wait: 500 });
+        el.click("#getnewlink", { wait: 2500, match: { visible: true } });
+    },
     patcher() {
         hook.constant(win, "open", () => { });
         el.hide("h1, h2, h3, h6, p, img, aside, ul, li, ol");
         el.hide("div", { match: { text: "Blocker" } });
-    },
-    continue() {
-        el.click("#startButton:not([style])", { wait: 500 });
-        el.click("#getnewlink", { wait: 2500, match: { visible: true } });
     },
 });
 
@@ -1839,7 +1838,7 @@ domains.add(["ouo.io", "ouo.press"], generics.haste(), {
     },
 });
 
-domains.add(["exeygo.com", "exe-links.com", "exe-urls.com", "exego.app", "exnion.com"], {
+domains.add(["exeygo.com", "exe-links.com", "exe-urls.com", "exego.app", "exnion.com"], generics.visible, {
     continue() {
         el.click("#free-submit-form #submit-button:not([disabled])");
         el.click(captcha.turnstile("#submit-button:not([disabled])"));
