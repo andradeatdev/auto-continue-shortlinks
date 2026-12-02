@@ -2201,6 +2201,7 @@ domains.add("cloudfam.io", {
 });
 
 domains.add("uiil.ink", {
+    shortlink: bypass.SLUG_PATTERN,
     continue() {
         el.click("#form-continue [type='submit']");
         el.click(captcha.turnstile("#invisibleCaptchaShortlink"));
