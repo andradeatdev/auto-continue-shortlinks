@@ -65,6 +65,7 @@
 // @match              https://flycutlink.com/*
 // @match              https://pixq.online/*
 // @match              https://xdue.online/*
+// @match              https://www.sub2get.com/*
 // 
 // @match              https://echo.cararabic.com/*
 // @match              https://prime.poetryinurdu.pk/*
@@ -2698,6 +2699,12 @@ domains.add(["pixq.online", "xdue.online"], {
             };
             return call([wrapper, ...rest]);
         });
+    },
+});
+
+domains.add("www.sub2get.com", {
+    continue() {
+        el.follow("#butunlock #updateHiddenUnlocks[href]");
     },
 });
 
