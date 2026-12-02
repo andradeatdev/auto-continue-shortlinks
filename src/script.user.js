@@ -2160,9 +2160,18 @@ domains.add("toolskitpro.net", {
     },
 });
 
-domains.add("lnbz.la", generics.antiAdbCore, generics.getLink, {
+domains.add(["lnbz.la", "lnbzi.com"], generics.antiAdbCore, generics.getLink, {
+    shortlink: bypass.SLUG_PATTERN,
+    gate: bypass.GATE_PATTERN,
     continue() {
-        el.click(captcha.turnstile("#continue"));
+        el.click(captcha.turnstile("button.btn-primary"), { match: { text: "Continue", visible: true }, event: { cancelable: false } });
+        el.click("button.btn-primary", { match: { text: "Get Link", visible: true }, event: { bubbles: false, cancelable: false } });
+    },
+    patcher() {
+        hook.apply(win.Object, "getOwnPropertyDescriptor", ({ args: [obj, prop], call }) => {
+            const desc = call();
+            return prop === "isTrusted" && obj instanceof Event ? { ...desc, get: () => true } : desc;
+        });
     },
 });
 
