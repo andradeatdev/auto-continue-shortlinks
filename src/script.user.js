@@ -122,6 +122,7 @@
 // @match              https://cuttlinks.com/*
 // 
 // @match              https://lnbz.la/*
+// @match              https://lnbzi.com/*
 // @match              https://avnsgames.com/*
 // 
 // @match              https://invest.datapendidikan.com/*
