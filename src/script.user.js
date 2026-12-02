@@ -165,6 +165,9 @@
 // @match              https://devuploads.com/*
 // @match              https://datavaults.co/*
 // @match              https://filestore.me/*
+// @match              https://datanodes.to/*
+// @match              https://filekeeper.net/*
+// @match              https://dailyuploads.net/*
 // 
 // @run-at             document-start
 // @icon               https://www.google.com/s2/favicons?domain=pahe.ink
