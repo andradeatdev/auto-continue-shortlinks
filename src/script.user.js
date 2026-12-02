@@ -2308,7 +2308,7 @@ domains.add("bit.ly", {
 
 domains.add("adfoc.us", {
     continue() {
-        el.click(".nv-skip");
+        el.click(".nv-skip, #showSkip > a");
     },
 });
 
