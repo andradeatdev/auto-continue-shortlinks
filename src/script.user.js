@@ -2379,7 +2379,8 @@ domains.add("linkvertise.com", {
         el.click("ui-divider + lv-membership-plan-option");
         el.click(":has(ui-divider + lv-membership-plan-option > div.active) .membership-plan-selection__button button");
         el.click(".skip-button > *", { limit: 4 });
-        el.click(".success-card button");
+        el.click(":not(:has(ui-popover)) .success-card button[data-color='orange']", { wait: 500 });
+        el.click("ui-popover [aria-label='Close']");
     },
     patcher() {
         hook.haste({ factor: 0.05 });
