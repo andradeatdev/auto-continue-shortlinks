@@ -46,8 +46,6 @@
 // @match              https://adfoc.us/*
 // @match              https://speedy-links.com/*
 // @match              https://nerventualken.com/captcha?urid=*
-// @match              https://datanodes.to/*
-// @match              https://filekeeper.net/*
 // @match              https://linkvertise.com/*
 // @match              https://app.khaddavi.net/*
 // @match              https://sfl.gl/*
