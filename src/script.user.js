@@ -1363,6 +1363,8 @@ const bypass = {
         "telegra.ph",
         "filedm.com",
         /^(?:www\.)?dropbox.com$/,
+        /^(?:new4.)?filepress.lat$/,
+        /^(?:www.)?linkbox.fun$/,
     ],
 
     run(href, pathname, search, pattern, gate) {
