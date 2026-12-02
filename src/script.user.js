@@ -1366,6 +1366,9 @@ const bypass = {
         /^(?:www\.)?dropbox.com$/,
         /^(?:new4.)?filepress.lat$/,
         /^(?:www.)?linkbox.fun$/,
+        "link-center.net",
+        "linkvertise.com",
+        "pastebin.com",
     ],
 
     run(href, pathname, search, pattern, gate) {
