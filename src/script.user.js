@@ -1842,6 +1842,33 @@ domains.add(["ouo.io", "ouo.press"], generics.haste(), {
 });
 
 domains.add(["exeygo.com", "exe-links.com", "exe-urls.com", "exego.app", "exnion.com"], generics.visible, {
+    shortlink: bypass.SLUG_PATTERN,
+    gate: /^\/go\/[A-Za-z0-9_-]{3,}$/,
+    cache() {
+        if (this.shortlink.test(location.pathname + location.search)) {
+            bypass.cache(location.href);
+            sessionStorage.setItem("acs-shortlink", location.href);
+        }
+
+        navigation.addEventListener("navigate", async event => {
+            const { formData, destination: { url } } = event;
+            console.log("data", formData);
+            const token = formData?.get("_token");
+            if (!token || !url.includes("/go/")) return;
+
+            event.preventDefault();
+
+            const res = await net.post(url, formData);
+
+            const shortlink = sessionStorage.getItem("acs-shortlink");
+            const destination = new URL(res.url);
+
+            console.log("shortlink=", shortlink);
+            console.log("destination=", destination);
+
+            bypass.save(shortlink, destination.href);
+        });
+    },
     continue() {
         el.click("#free-submit-form #submit-button:not([disabled])");
         el.click(captcha.turnstile("#submit-button:not([disabled])"));
