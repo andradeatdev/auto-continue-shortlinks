@@ -2177,7 +2177,8 @@ domains.add(["lnbz.la", "lnbzi.com"], generics.antiAdbCore, generics.getLink, {
 
 domains.add("avnsgames.com", {
     continue() {
-        el.click("#getnewlink");
+        el.click(":has([name='next_page']) #getnewlink");
+        el.click(":not(:has([name='next_page'])) #getnewlink", { wait: 26_000 });
     },
 });
 
