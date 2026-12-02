@@ -55,7 +55,6 @@
 // @match              https://link.snipcash.com/*
 // @match              https://fdsite.lat/*
 // @match              https://topshare.in/*
-// @match              https://dailyuploads.net/*
 // @match              https://psarips.is/*
 // @match              https://get-to.link/*
 // @match              https://no-bots-allowed.org/*
