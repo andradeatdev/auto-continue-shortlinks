@@ -1420,8 +1420,9 @@ const bypass = {
         this.listener(href, gate);
     },
 
-    trusted(hostname) {
-        return this.finalDomains.some(domain => matcher.value(hostname, domain, { exact: true }));
+    trusted(_hostname) {
+        return true; // Temporary - Experimental trusted only in server validation
+        // return this.finalDomains.some(domain => matcher.value(hostname, domain, { exact: true }));
     },
 
     async cache(href) {
