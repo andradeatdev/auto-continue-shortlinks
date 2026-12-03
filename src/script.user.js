@@ -66,6 +66,14 @@
 // @match              https://pixq.online/*
 // @match              https://xdue.online/*
 // @match              https://www.sub2get.com/*
+// @match              https://www.uploadedpremiumlink.net/*
+// 
+// @match              https://mtc1.thehiddenatlas.in/*
+// @match              https://mtc1.questain.com/*
+// 
+// @match              https://shortxlinks.com/*
+// @match              https://mtc1.higgsdominorpapk.com/*
+// @match              https://mtc1.jobyojna.com/*
 // 
 // @match              https://echo.cararabic.com/*
 // @match              https://prime.poetryinurdu.pk/*
@@ -2783,6 +2791,32 @@ domains.add(["pixq.online", "xdue.online"], {
 domains.add("www.sub2get.com", {
     continue() {
         el.follow("#butunlock #updateHiddenUnlocks[href]");
+    },
+});
+
+domains.add("www.uploadedpremiumlink.net", {
+    continue() {
+        el.follow(".container a.primary[href]", { match: { text: "GO NEXT STEP" } });
+    },
+});
+
+domains.add(["mtc1.thehiddenatlas.in", "mtc1.questain.com"], {
+    continue() {
+        el.follow("#check-redirect-main-button[data-view-url]", { attr: "data-view-url" });
+    },
+});
+
+domains.add("shortxlinks.com", {
+    continue() {
+        el.handle("a.btn", async () => await safe.sleep(3000) || location.reload(), { match: { text: "Try Again" } });
+        el.follow("a.get-link[href]");
+    },
+});
+
+domains.add(["mtc1.higgsdominorpapk.com", "mtc1.jobyojna.com"], {
+    continue() {
+        el.handle("form#wpsafelink-landing", node => node.submit());
+        el.follow("#wpsafe-link > a[href]");
     },
 });
 
