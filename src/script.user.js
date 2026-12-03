@@ -1373,6 +1373,7 @@ const bypass = {
         "mega.nz",
         "vik1ngfile.site",
         "vikingfile.com",
+        "vik1ngf1le.online",
         "pahe.plus",
         "filecrypt.cc",
         "www.filecrypt.cc",
@@ -1411,6 +1412,16 @@ const bypass = {
         "linkvertise.com",
         "pastebin.com",
         "www.mirrored.to",
+        "playmogo.com",
+        "mkvdrama.net",
+        "fuckingfast.net",
+        "uptobox.com",
+        "multiup.io",
+        "viewcrate.cc",
+        "itsfileditchfiles.st",
+        "qiwi.gg",
+        "www.terabox.app",
+        "fastt.gg",
     ],
 
     run(href, pathname, search, pattern, gate) {
@@ -1421,8 +1432,7 @@ const bypass = {
     },
 
     trusted(_hostname) {
-        return true; // Temporary - Experimental trusted only in server validation
-        // return this.finalDomains.some(domain => matcher.value(hostname, domain, { exact: true }));
+        return this.finalDomains.some(domain => matcher.value(hostname, domain, { exact: true }));
     },
 
     async cache(href) {
