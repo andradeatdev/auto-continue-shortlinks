@@ -2610,7 +2610,9 @@ domains.add("psarips.is", {
     async cache() {
         const entry = await dom.find(".entry-inner:has(> .sp-wrap)");
         const headsNode = entry.querySelectorAll(".sp-head");
-        const titles = [...headsNode].filter(head => matcher.node(head, { text: /-PSA$/m })).map(n => n.textContent.trim());
+
+        const titles = [...headsNode].filter(head => matcher.node(head, { text: /-(?:PSA|ASP|ETHEL|GRACE)$/m })).map(n => n.textContent.trim()).filter(Boolean);
+        if (titles.length === 0) return;
 
         const links = await bypass.lookup(titles);
         for (const link of links) {
