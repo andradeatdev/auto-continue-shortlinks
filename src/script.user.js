@@ -1431,7 +1431,7 @@ const bypass = {
         this.listener(href, gate);
     },
 
-    trusted(_hostname) {
+    trusted(hostname) {
         return this.finalDomains.some(domain => matcher.value(hostname, domain, { exact: true }));
     },
 
