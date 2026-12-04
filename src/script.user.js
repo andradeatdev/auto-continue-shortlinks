@@ -2138,8 +2138,15 @@ domains.add("www.file-upload.org", {
 domains.add("upfilesgo.com", {
     continue() {
         el.click("#link-button-free:not([disabled])");
-        el.click("#file-captcha #link-button:not([disabled])");
-        el.click(".get-link:not(.disabled)");
+        el.click(captcha.turnstile("#file-captcha #link-button:not([disabled])"));
+        el.click(".get-link:not(.disabled, [disabled])");
+    },
+    patcher() {
+        hook.trap(win, "vhit.detectAdblock", () => false);
+        hook.apply(win.JSON, "stringify", ({ call }) => {
+            const result = call();
+            if (!result.includes("network_control_blocked")) return call();
+        });
     },
 });
 
