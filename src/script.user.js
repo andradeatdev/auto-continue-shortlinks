@@ -1617,6 +1617,9 @@ const domains = {
     add(hosts, ...parts) {
         if (![hosts].flat().includes(location.hostname)) return;
 
+        // Cloudflare page
+        if (win._cf_chl_opt) return;
+
         const handler = this.compose(...parts.filter(Boolean));
         const { href, pathname, search } = location;
 
