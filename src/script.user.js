@@ -1243,18 +1243,40 @@ const el = {
 
         return this.handle(target, node => {
             const scope = node.getRootNode?.() ?? document;
-            const container = scope.nodeType === 9 ? scope.documentElement : scope;
 
-            if (!scopes.has(container)) {
-                const style = document.createElement("style");
-
-                style.textContent = "[data-acs-hide] { display: none !important; }";
-                container.append(style);
-                scopes.add(container);
+            if (!scopes.has(scope)) {
+                const sheet = new CSSStyleSheet();
+                sheet.replaceSync("[data-acs-hide] { display: none !important; }");
+                scope.adoptedStyleSheets = [...scope.adoptedStyleSheets, sheet];
+                scopes.add(scope);
             }
 
             node.dataset.acsHide = "";
-            node.style.setProperty("display", "none", "important");
+        }, { limit, match, root });
+    },
+
+    others(target, spec = {}) {
+        const { limit, match, root } = spec;
+        const { scopes } = ctx.of("hide", { scopes: new WeakSet() });
+
+        return this.handle(":not(html, body, head, script, style, link, meta)", node => {
+            const targets = [...dom.select(target, { match, root })];
+            if (targets.length === 0) return { continue: true };
+
+            if (targets.some(t => node === t || node.contains(t) || t.contains(node))) {
+                return { continue: true };
+            }
+
+            const scope = node.getRootNode?.() ?? document;
+
+            if (!scopes.has(scope)) {
+                const sheet = new CSSStyleSheet();
+                sheet.replaceSync("[data-acs-hide] { display: none !important; }");
+                scope.adoptedStyleSheets = [...scope.adoptedStyleSheets, sheet];
+                scopes.add(scope);
+            }
+
+            node.dataset.acsHide = "";
         }, { limit, match, root });
     },
 
