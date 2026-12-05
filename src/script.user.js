@@ -81,6 +81,7 @@
 // @match              https://noble.resultlogin.com.bd/*
 // @match              https://noble.ogrenciyardim.net/*
 // @match              https://biosjourney.com/*
+// @match              https://echo.infotipsnet.com/*
 // 
 // @match              https://shortlink.click/*
 // @match              https://imagec.at/*
@@ -2830,13 +2831,29 @@ domains.add(["mtc1.higgsdominorpapk.com", "mtc1.jobyojna.com"], {
     },
 });
 
-domains.add(["echo.cararabic.com", "prime.poetryinurdu.pk", "esladvice.com", "noble.resultlogin.com.bd", "noble.ogrenciyardim.net", "biosjourney.com"], generics.visible, {
+domains.add(["echo.cararabic.com", "prime.poetryinurdu.pk", "esladvice.com", "noble.resultlogin.com.bd", "noble.ogrenciyardim.net", "biosjourney.com", "echo.infotipsnet.com"], generics.visible, {
     continue() {
-        el.click(captcha.turnstile("#sf-go-btn:not([disabled])"), { match: { visible: true } });
-        el.click(".sflink-btn-next:not([disabled])", { match: { visible: true }, limit: 30, wait: 100, scroll: true });
+        el.click("#sf-go-btn:not([disabled])", { wait: 1000 }).done.then(() => {
+            el.click("#sf-go-btn2:not([disabled])", { limit: 2, scroll: true });
+        });
+        el.click(":has(#redirect-link[style*='display: none']) #sf-go-btn-t:not([disabled])", { wait: 1000 }).done.then(() => {
+            el.click("#sf-go-btn2-t:not([disabled])", { limit: 2, scroll: true });
+        });
     },
     patcher() {
-        el.hide("#delulu-overlay");
+        // Patches from: https://github.com/uBlockOrigin/uAssets/discussions/27472#discussioncomment-12437078
+        cookieStore.set({ name: "adScriptCooldown", value: "1", path: "/" });
+
+        hook.apply(win.Storage.prototype, "setItem", ({ args: [key, value], call }) => {
+            if (/^(?:mustClickAd|viewTask)\d+$/.test(key) && String(value) === "1") return;
+            return call();
+        });
+
+        for (const key of Object.keys(sessionStorage)) {
+            if (/^(?:mustClickAd|viewTask)\d+$/.test(key)) sessionStorage.removeItem(key);
+        }
+
+        el.others("#click, #redirect-link, [class^='btn-'], #captcha-container, #switchCaptcha, [src*='/recaptcha/'], .text-ad, .sflink-verify-box, .sflink-timer-box, #sf-go-btn2, #sf-grp-t form");
     },
 });
 
