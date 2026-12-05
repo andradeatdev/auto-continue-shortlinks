@@ -524,49 +524,17 @@ const net = {
 const observer = {
     OPTIONS: { childList: true, subtree: true, attributes: true, characterData: true },
     callbacks: new Set(),
-    mutations: new MutationObserver((records) => observer.executor(records)),
+    observer: new MutationObserver((mutations) => { for (const callback of observer.callbacks) safe.run(() => callback(mutations)); }),
     running: false,
-    queue: [],
-    isScheduled: false,
     pending: new Set(),
     attached: new WeakSet(),
-
-    drain() {
-        for (const record of this.mutations.takeRecords()) this.queue.push(record);
-    },
-
-    executor(records) {
-        for (const record of records) this.queue.push(record);
-        this.schedule();
-    },
-
-    flush() {
-        this.isScheduled = false;
-        this.drain();
-
-        const records = this.queue;
-        this.queue = [];
-        if (records.length === 0) return;
-
-        for (const callback of this.callbacks) safe.run(() => callback(records));
-
-        this.mutations.takeRecords();
-    },
-
-    schedule() {
-        if (this.isScheduled) return;
-        this.isScheduled = true;
-
-        const run = () => { if (this.isScheduled) this.flush(); };
-        run();
-    },
 
     observe() {
         if (this.running) return;
         this.running = true;
-        this.mutations.observe(document.documentElement, this.OPTIONS);
+        this.observer.observe(document.documentElement, this.OPTIONS);
 
-        for (const root of this.pending) this.mutations.observe(root, this.OPTIONS);
+        for (const root of this.pending) this.observer.observe(root, this.OPTIONS);
         this.pending.clear();
     },
 
@@ -579,8 +547,7 @@ const observer = {
             return;
         }
 
-        this.mutations.observe(root, this.OPTIONS);
-        this.schedule();
+        this.observer.observe(root, this.OPTIONS);
     },
 
     change(callback) {
