@@ -93,6 +93,7 @@
 // @match              https://jobs.jobsady.com/*
 // 
 // @match              https://shrinkme.click/*
+// @match              https://shrinki.cc/*
 // @match              https://themezon.net/*
 // @match              https://themepluginblog.com/*
 // 
@@ -161,6 +162,7 @@
 // @match              https://modsfire.com/*
 // @match              https://www.file-upload.org/*
 // @match              https://upfilesgo.com/*
+// @match              https://upfiles.com/*
 // @match              https://safefileku.com/*
 // @match              https://uploadrar.com/*
 // @match              https://uploady.io/*
@@ -2134,7 +2136,7 @@ domains.add("www.file-upload.org", {
     },
 });
 
-domains.add("upfilesgo.com", {
+domains.add(["upfilesgo.com", "upfiles.com"], {
     continue() {
         el.click("#link-button-free:not([disabled])");
         el.click(captcha.turnstile("#file-captcha #link-button:not([disabled])"));
@@ -2163,7 +2165,7 @@ domains.add("uploadrar.com", {
     },
 });
 
-domains.add("shrinkme.click", generics.getLink, {
+domains.add(["shrinkme.click", "shrinki.cc"], generics.getLink, generics.visible, {
     shortlink: bypass.SLUG_PATTERN,
     continue() {
         el.click(captcha.turnstile(":is(#invisibleCaptchaShortlink, .btn-captcha):not([disabled])"));
