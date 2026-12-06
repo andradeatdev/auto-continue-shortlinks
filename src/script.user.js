@@ -1412,6 +1412,12 @@ const bypass = {
         "qiwi.gg",
         "www.terabox.app",
         "fastt.gg",
+        "disk.yandex.com",
+        "docs.google.com",
+        "upfilesgo.com",
+        "rapidgator.net",
+        "get4all.org",
+        "ddlbase.com",
     ],
 
     run(href, pathname, search, pattern, gate) {
