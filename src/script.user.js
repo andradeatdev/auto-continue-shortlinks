@@ -1938,7 +1938,7 @@ domains.add(["exeygo.com", "exe-links.com", "exe-urls.com", "exego.app", "exnion
     },
 });
 
-domains.add(["cuttty.com", "cety.app", "cutlink.net", "cutnet.net", "cuttlinks.com"], {
+domains.add(["cuttty.com", "cety.app", "cutlink.net", "cutnet.net", "cuttlinks.com"], generics.visible, {
     shortlink: bypass.SLUG_PATTERN,
     gate: /^\/go\/[A-Za-z0-9_-]{3,}$/,
     cache() {
