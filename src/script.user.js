@@ -2499,7 +2499,7 @@ domains.add("app.khaddavi.net", {
 
 domains.add("sfl.gl", {
     continue() {
-        el.click("button", { match: { text: "OPEN LINK" } });
+        el.click("button", { match: { text: "OPEN LINK" }, wait: 500 });
     },
 });
 
