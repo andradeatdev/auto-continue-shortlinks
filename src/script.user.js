@@ -2101,7 +2101,7 @@ domains.add("intercelestial.com", generics.antiAdbCore, generics.pahe, {
         }
     },
     continue() {
-        el.click(".myButton", { limit: 3, event: { bubbles: false } });
+        el.handle(".myButton", node => node.click(), { limit: 3 });
     },
     patcher() {
         hook.apply(win, "open", () => { });
