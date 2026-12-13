@@ -2569,6 +2569,13 @@ domains.add("f95zone.to", {
     },
     continue() {
         el.click(":has([name='w'][value]) .f95dl-go button", { match: { when: () => document.readyState === "complete" } });
+        hook.apply(win.EventTarget.prototype, "addEventListener", ({ self, args, call }) => {
+            const [type, fn] = args;
+            if (type !== "click" || !self?.matches?.(".f95dl-continue")) return call();
+
+            args[1] = () => fn.call(self, { isTrusted: true });
+            call();
+        });
     },
 });
 
