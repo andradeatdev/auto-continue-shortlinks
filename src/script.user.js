@@ -2836,7 +2836,7 @@ domains.add("shortxlinks.com", {
     },
 });
 
-domains.add(["mtc1.higgsdominorpapk.com", "mtc1.jobyojna.com"], {
+domains.add(["mtc1.higgsdominorpapk.com", "mtc1.jobyojna.com"], generics.haste(), {
     continue() {
         el.handle("form#wpsafelink-landing", node => node.submit());
         el.follow("a#check-redirect-main-button[data-view-url]", { attr: "data-view-url" });
