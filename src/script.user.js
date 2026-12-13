@@ -74,6 +74,7 @@
 // @match              https://shortxlinks.com/*
 // @match              https://mtc1.higgsdominorpapk.com/*
 // @match              https://mtc1.jobyojna.com/*
+// @match              https://mtc1.evloadercarrompool.com/* 
 // 
 // @match              https://echo.cararabic.com/*
 // @match              https://prime.poetryinurdu.pk/*
@@ -2836,6 +2837,18 @@ domains.add(["mtc1.higgsdominorpapk.com", "mtc1.jobyojna.com"], {
     continue() {
         el.handle("form#wpsafelink-landing", node => node.submit());
         el.follow("a#check-redirect-main-button[data-view-url]", { attr: "data-view-url" });
+    },
+});
+
+domains.add(["mtc1.evloadercarrompool.com"], generics.haste(), {
+    continue() {
+        el.click("#startImg", { wait: 1000 });
+        el.click("#nextPostLink:not(:has(.timerComplete))", { match: { visible: true } });
+        el.click("#nextPostLink:has(.timerComplete)", { match: { visible: true } });
+        el.click("#adClickContinueBtn", { match: { visible: true } });
+    },
+    patcher() {
+        el.hide("#hstAdBlockPopup");
     },
 });
 
