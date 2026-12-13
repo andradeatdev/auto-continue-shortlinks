@@ -2828,7 +2828,10 @@ domains.add(["mtc1.thehiddenatlas.in", "mtc1.questain.com"], {
 
 domains.add("shortxlinks.com", {
     continue() {
-        el.handle("a.btn", async () => await safe.sleep(3000) || location.reload(), { match: { text: "Try Again" } });
+        el.handle("a.btn", async () => {
+            await safe.sleep(2000);
+            location.reload();
+        }, { match: { text: "Try Again" } });
         el.follow("a.get-link[href]");
     },
 });
