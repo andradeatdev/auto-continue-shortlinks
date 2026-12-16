@@ -24,6 +24,7 @@ export default defineConfig([
       "unicorn/no-array-method-this-argument": "off",
       "unicorn/no-unreadable-object-destructuring": "off",
       "unicorn/consistent-boolean-name": "off",
+      "unicorn/prefer-global-this": "off",
 
       "sonarjs/pseudo-random": "off",
       "sonarjs/super-linear-regex": "off",
