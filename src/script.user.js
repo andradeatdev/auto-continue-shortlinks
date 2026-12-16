@@ -2758,6 +2758,9 @@ domains.add("filesyard.com", generics.haste(), {
 
 domains.add("www.keeplinks.org", {
     async continue() {
+        el.handle("form#frmprotect:not([action])", node => node.submit());
+        el.handle(`form#frmprotect[action]${captcha.turnstile()}`, node => node.submit());
+
         const key = `flag[${location.pathname.split("/").pop()}]`;
         const cookie = await cookieStore.get(key);
         if (cookie?.value === "1") return;
