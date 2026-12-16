@@ -2757,8 +2757,16 @@ domains.add("filesyard.com", generics.haste(), {
 });
 
 domains.add("www.keeplinks.org", {
-    continue() {
-        el.click("#btnproceedsubmit");
+    async continue() {
+        const key = `flag[${location.pathname.split("/").pop()}]`;
+        const cookie = await cookieStore.get(key);
+        if (cookie?.value === "1") return;
+
+        await cookieStore.set(key, "1");
+        location.reload();
+    },
+    patcher() {
+        el.hide(".kg-w");
     },
 });
 
