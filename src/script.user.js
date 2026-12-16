@@ -1309,15 +1309,15 @@ const el = {
 };
 
 const captcha = {
-    turnstile(selector) {
+    turnstile(selector = "") {
         return `:has([name="cf-turnstile-response"][value]) ${selector}`;
     },
 
-    hcaptcha(selector) {
+    hcaptcha(selector = "") {
         return `:has([data-hcaptcha-response]:not([data-hcaptcha-response=''])) ${selector}`;
     },
 
-    recaptcha(selector) {
+    recaptcha(selector = "") {
         const poll = (node) => {
             if (node.value === "") return setTimeout(() => poll(node), 500);
             node.dataset.recaptchaSolved = "";
