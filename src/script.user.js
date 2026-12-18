@@ -2139,9 +2139,9 @@ domains.add("www.file-upload.org", {
 
 domains.add(["upfilesgo.com", "upfiles.com"], {
     continue() {
-        el.click("#link-button-free:not([disabled])");
-        el.click(captcha.turnstile("#file-captcha #link-button:not([disabled])"));
-        el.click(".get-link:not(.disabled, [disabled])");
+        el.handle("form#free-download-form", node => node.submit());
+        el.handle(`form#file-captcha${captcha.turnstile()}`, node => node.submit());
+        el.click("#go-link[data-ladder-state='open'] #link-button");
     },
     patcher() {
         hook.trap(win, "vhit.detectAdblock", () => false);
