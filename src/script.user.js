@@ -1969,7 +1969,8 @@ domains.add(["cuttty.com", "cety.app", "cutlink.net", "cutnet.net", "cuttlinks.c
         });
     },
     continue() {
-        el.click("#submit-button:not([disabled])", { limit: 2, wait: 500 });
+        el.handle("[data-ladder-state='open'] form#free-submit-form", node => node.submit());
+        el.click("[data-ladder-state='open'] #submit-button");
     },
     patcher() {
         hook.trap(win, "vhit.detectAdblock", () => false);
