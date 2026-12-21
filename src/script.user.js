@@ -217,7 +217,7 @@
 // you may copy, modify and redistribute it only under the GNU General Public
 // License v3. Source and this notice must be kept intact (GPL-3.0, §4–§5).
 
-const win = typeof unsafeWindow === "undefined" ? globalThis : unsafeWindow;
+const win = typeof unsafeWindow === "undefined" ? window : unsafeWindow;
 
 // ===== L0 — base: safe, handle, matcher, ctx, storage, config, net =====
 
