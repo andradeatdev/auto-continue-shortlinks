@@ -67,6 +67,7 @@
 // @match              https://xdue.online/*
 // @match              https://www.sub2get.com/*
 // @match              https://www.uploadedpremiumlink.net/*
+// @match              https://get4all.org/*
 // 
 // @match              https://mtc1.thehiddenatlas.in/*
 // @match              https://mtc1.questain.com/*
@@ -2835,6 +2836,13 @@ domains.add("www.sub2get.com", {
 domains.add("www.uploadedpremiumlink.net", {
     continue() {
         el.follow(".container a.primary[href]", { match: { text: "GO NEXT STEP" } });
+    },
+});
+
+domains.add("get4all.org", {
+    continue() {
+        el.click("#btnGateway.is-ready");
+        el.click("#btnGateway.is-final");
     },
 });
 
