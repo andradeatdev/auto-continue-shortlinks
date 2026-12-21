@@ -1929,9 +1929,8 @@ domains.add(["exeygo.com", "exe-links.com", "exe-urls.com", "exego.app", "exnion
         });
     },
     continue() {
-        el.click("#free-submit-form #submit-button:not([disabled])");
-        el.click(captcha.turnstile("#submit-button:not([disabled])"));
-        el.click("#submit-button:not([disabled])");
+        el.handle("[data-ladder-state='open'] form#free-submit-form", node => node.submit());
+        el.click("[data-ladder-state='open'] #submit-button");
     },
     patcher() {
         hook.trap(win, "vhit.detectAdblock", () => false);
