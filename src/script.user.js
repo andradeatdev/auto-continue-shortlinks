@@ -68,6 +68,7 @@
 // @match              https://www.sub2get.com/*
 // @match              https://www.uploadedpremiumlink.net/*
 // @match              https://get4all.org/*
+// @match              https://4us.indevs.in/*
 // 
 // @match              https://mtc1.thehiddenatlas.in/*
 // @match              https://mtc1.questain.com/*
@@ -2843,6 +2844,15 @@ domains.add("get4all.org", {
     continue() {
         el.click("#btnGateway.is-ready");
         el.click("#btnGateway.is-final");
+    },
+});
+
+domains.add("4us.indevs.in", {
+    continue() {
+        el.click(".btn-unlocked:not([disabled])", { limit: 10 });
+    },
+    patcher() {
+        el.hide("#adblock-overlay");
     },
 });
 
