@@ -1253,7 +1253,7 @@ const el = {
             if (!scopes.has(scope)) {
                 const sheet = new CSSStyleSheet();
                 sheet.replaceSync("[data-acs-hide] { display: none !important; }");
-                scope.adoptedStyleSheets = [...scope.adoptedStyleSheets, sheet];
+                scope.adoptedStyleSheets.push(sheet);
                 scopes.add(scope);
             }
 
