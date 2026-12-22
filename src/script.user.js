@@ -1772,16 +1772,7 @@ const generics = {
             });
 
             hook.apply(win.Node.prototype, "appendChild", ({ args: [node], call }) => {
-                if (node.tagName?.includes("-") || node.getHTML?.().includes("adblock")) {
-                    node.remove();
-                    return;
-                }
-
-                if (node.nodeName === "SLOT") {
-                    el.hide(":not(slot)", { root: node.getRootNode() });
-                    return;
-                }
-
+                if (node.tagName === "SECTION") return;
                 return call();
             });
 
