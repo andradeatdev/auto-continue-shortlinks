@@ -473,14 +473,14 @@ const net = {
         return this.request(url, spec);
     },
 
-    post(url, body) {
-        return this.request(url, { method: "POST", data: body });
+    post(url, body, spec = {}) {
+        return this.request(url, { ...spec, method: "POST", data: body });
     },
 
     request(url, spec = {}) {
         if (typeof url !== "string") throw new TypeError("[net.request] Missing `url` argument");
 
-        const { method = "GET", headers = {}, data, timeout, overrideMimeType, responseType = "text", anonymous } = spec;
+        const { method = "GET", redirect = "follow", headers = {}, data, timeout, overrideMimeType, responseType = "text", anonymous } = spec;
 
         const fail = (reason) => ({
             ok: false,
@@ -494,6 +494,7 @@ const net = {
         GM_xmlhttpRequest({
             method,
             url,
+            redirect,
             headers,
             responseType,
             data,
