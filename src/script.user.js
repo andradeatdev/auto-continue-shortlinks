@@ -200,6 +200,7 @@
 // @grant              unsafeWindow
 // @grant              window.close
 // 
+// @connect            self
 // @connect            shortlinks.zencore.fun
 // @connect            intercelestial.com
 // @connect            tpi.li
@@ -1880,10 +1881,16 @@ domains.add(["ouo.io", "ouo.press"], generics.haste(), {
             event.preventDefault();
             const id = event.destination.url.split("/").at(-1);
 
-            const res = await net.post(`https://ouo.io/xreallcygo/${id}`, new URLSearchParams({ _token: token }));
+            const res = await net.post(`https://${location.hostname}/xreallcygo/${id}`, new URLSearchParams({ _token: token }), { redirect: "manual" });
+            let { url } = res;
+
+            if (res.status === 301) {
+                const headers = res.raw.responseHeaders.split("\r\n");
+                url = headers.find(h => h.startsWith("location:")).replace("location:", "");
+            }
 
             const shortlink = sessionStorage.getItem("acs-shortlink");
-            const destination = new URL(res.url);
+            const destination = new URL(url);
 
             bypass.save(shortlink, destination.href);
         });
