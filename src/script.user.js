@@ -1922,9 +1922,6 @@ domains.add(["exeygo.com", "exe-links.com", "exe-urls.com", "exego.app", "exnion
             const shortlink = sessionStorage.getItem("acs-shortlink");
             const destination = new URL(res.url);
 
-            // console.log("shortlink=", shortlink);
-            // console.log("destination=", destination);
-
             bypass.save(shortlink, destination.href);
         });
     },
@@ -1961,9 +1958,6 @@ domains.add(["cuttty.com", "cety.app", "cutlink.net", "cutnet.net", "cuttlinks.c
 
             const shortlink = sessionStorage.getItem("acs-shortlink");
             const destination = new URL(res.url);
-
-            // console.log("shortlink=", shortlink);
-            // console.log("destination=", destination);
 
             bypass.save(shortlink, destination.href);
         });
