@@ -1203,7 +1203,7 @@ const el = {
         const init = { bubbles: true, cancelable: true, composed: true, view: win, ...event };
         let remaining = limit;
 
-        return this.handle(target, async (node) => {
+        return this.handle(target, async node => {
             if (wait > 0) {
                 await safe.sleep(wait);
                 if (!node.isConnected || !matcher.node(node, match)) return { continue: true };
