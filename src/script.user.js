@@ -2083,12 +2083,12 @@ domains.add("linegee.net", generics.antiAdbCore, generics.pahe, {
 
 domains.add("pahe.plus", generics.antiAdbCore, generics.pahe, {
     shortlink: bypass.SLUG_PATTERN,
+    continue() {
+        el.handle(captcha.hcaptcha("#invisibleCaptchaShortlink:not([disabled])"), node => node.click());
+        el.follow(".get-link[href^='https://']:not(.disabled)");
+    },
     patcher() {
         el.hide(".banner, body > [style*='fixed'], html > div");
-    },
-    continue() {
-        el.click(captcha.hcaptcha("#invisibleCaptchaShortlink:not([disabled])"), { event: { bubbles: false } });
-        el.follow(".get-link[href^='https://']:not(.disabled)");
     },
 });
 
