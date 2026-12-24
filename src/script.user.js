@@ -1247,16 +1247,16 @@ const el = {
 
     hide(target, spec = {}) {
         const { limit, match, root } = spec;
-        const { scopes } = ctx.of("hide", { scopes: new WeakSet() });
+        const { styles } = ctx.of("hide", { styles: new WeakMap() });
 
         return this.handle(target, node => {
-            const scope = node.getRootNode?.() ?? document;
+            const scope = node.getRootNode();
 
-            if (!scopes.has(scope)) {
-                const sheet = new CSSStyleSheet();
-                sheet.replaceSync("[data-acs-hide] { display: none !important; }");
-                scope.adoptedStyleSheets.push(sheet);
-                scopes.add(scope);
+            if (!styles.get(scope)?.isConnected) {
+                const style = document.createElement("style");
+                style.textContent = "[data-acs-hide] { display: none !important; }";
+                (scope.documentElement ?? scope).append(style);
+                styles.set(scope, style);
             }
 
             node.dataset.acsHide = "";
