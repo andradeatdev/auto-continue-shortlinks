@@ -1774,8 +1774,19 @@ const generics = {
             });
 
             hook.apply(win.Node.prototype, "appendChild", ({ args: [node], call }) => {
-                if (node.tagName === "SECTION") return;
-                return call();
+                const result = call();
+
+                if (node.tagName === "SECTION" ||
+                    node.tagName?.includes("-") ||
+                    node.getHTML?.()?.includes("adblock")) {
+                    node.remove();
+                }
+
+                if (node.nodeName === "SLOT") {
+                    el.hide(":not(slot)", { root: node.getRootNode() });
+                }
+
+                return result;
             });
 
             frame.scope(w => hook.apply(w.Element.prototype, "attachShadow", ({ call }) => call()));
