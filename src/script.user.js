@@ -586,22 +586,9 @@ const proxy = {
             return handle.make({ applied: false });
         }
 
-        const proto = target.prototype;
-        const isConstructor = Boolean(proto && proto.constructor === target);
-        const ctorDesc = isConstructor ? Object.getOwnPropertyDescriptor(proto, "constructor") : undefined;
-
         const undo = proxy.swap(owner, property, (own) => {
             const wrapped = new Proxy(target, traps);
             proxy.conceal(wrapped, target);
-
-            if (isConstructor) {
-                Object.defineProperty(proto, "constructor", {
-                    value: wrapped,
-                    writable: true,
-                    configurable: true,
-                    enumerable: false,
-                });
-            }
 
             if (own && "value" in own) Object.defineProperty(owner, property, { ...own, value: wrapped });
             else owner[property] = wrapped;
@@ -612,15 +599,7 @@ const proxy = {
             return handle.make({ applied: false });
         }
 
-        return handle.make({
-            stop: () => {
-                undo();
-
-                if (!isConstructor) return;
-                if (ctorDesc) Object.defineProperty(proto, "constructor", ctorDesc);
-                else delete proto.constructor;
-            },
-        });
+        return handle.make({ stop: undo });
     },
 
     conceal(fake, original) {
@@ -1941,6 +1920,7 @@ domains.add(["exeygo.com", "exe-links.com", "exe-urls.com", "exego.app", "exnion
         el.click("[data-ladder-state='open'] #submit-button");
     },
     patcher() {
+        hook.construct(win, "Promise", () => Promise.resolve());
         hook.trap(win, "vhit.detectAdblock", () => false);
         hook.apply(win.JSON, "stringify", ({ call }) => {
             const result = call();
