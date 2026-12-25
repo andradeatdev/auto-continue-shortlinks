@@ -26,8 +26,6 @@ body:
           required: true
         - label: I read TROUBLESHOOTING.md and this is not a known limitation (server-side timer, CAPTCHA, or multiple tabs on intercelestial.com).
           required: true
-        - label: I tested with **Use cache** turned off (globally or for this domain).
-          required: true
         - label: I turned off other extensions and the ad blocker for this page and the issue still happens, or I listed them below.
           required: true
 
@@ -69,7 +67,7 @@ body:
     id: details
     attributes:
       label: Additional details
-      description: Anything that helps reproduce it (optional).
+      description: Anything that helps reproduce it (optional). If the shortlink went to a wrong destination, say whether it still happens with **Use cache** turned off (globally or for this domain).
 
   - type: input
     id: version
