@@ -8,6 +8,29 @@ body:
       value: |
         Thanks for reporting. Please check the existing issues for the same site first and add a 👍 or a comment instead of opening a duplicate.
 
+        Before reporting, check [TROUBLESHOOTING.md](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/docs/TROUBLESHOOTING.md). The script does not solve CAPTCHAs ([CAPTCHAS.md](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/docs/CAPTCHAS.md)), some timers cannot be sped up, and intercelestial.com issues are covered in [INTERCELESTIAL_ISSUES.md](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/docs/INTERCELESTIAL_ISSUES.md).
+
+        To request support for a **new site**, use the [Site requests](https://github.com/andradeatdev/auto-continue-shortlinks/discussions/10) thread in Discussions instead.
+
+  - type: checkboxes
+    id: prerequisites
+    attributes:
+      label: Prerequisites
+      description: Answer carefully and truthfully.
+      options:
+        - label: I checked existing issues for this site and this is not a duplicate.
+          required: true
+        - label: The host is in [HOSTS.md](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/docs/HOSTS.md). New sites go to the Site requests thread in Discussions.
+          required: true
+        - label: I am using the latest version of the script.
+          required: true
+        - label: I read TROUBLESHOOTING.md and this is not a known limitation (server-side timer, CAPTCHA, or multiple tabs on intercelestial.com).
+          required: true
+        - label: I tested with **Use cache** turned off (globally or for this domain).
+          required: true
+        - label: I turned off other extensions and the ad blocker for this page and the issue still happens, or I listed them below.
+          required: true
+
   - type: input
     id: url
     attributes:
@@ -30,6 +53,15 @@ body:
         - Final download does not start
         - Script does nothing
         - Other
+    validations:
+      required: true
+
+  - type: input
+    id: error
+    attributes:
+      label: Exact message or what appears on screen
+      description: Copy the exact wording of any error or warning. Write "none" if there is no message.
+      placeholder: Ad blocker or auto-click script detected
     validations:
       required: true
 
@@ -63,9 +95,25 @@ body:
     attributes:
       label: Browser and userscript manager
       placeholder: Firefox 158 + Violentmonkey 2.49
+    validations:
+      required: true
 
   - type: textarea
     id: other-extensions
     attributes:
       label: Other extensions active on the page
-      description: uBlock Origin, AdGuard, Privacy Badger, etc. Many "disable adblock" warnings come from these.
+      description: uBlock Origin, AdGuard, Privacy Badger, etc. Write none if you have no other extensions. Many "disable adblock" warnings come from these.
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshot or browser console / HAR
+      description: Optional, but a screenshot or the console errors (or a HAR from a failing run) makes detection issues much easier to trace.
+      value: |
+        <details>
+        <summary>Screenshot / console errors / HAR</summary>
+
+        <!-- Drag-and-drop screenshot or paste logs here -->
+
+
+        </details>
