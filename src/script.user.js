@@ -2049,13 +2049,17 @@ domains.add(["premium.hairmova.com", "product.hairmova.com", "business.hairmova.
 
 domains.add("pahe.ink", generics.antiAdbCore, generics.pahe, {
     patcher() {
-        hook.apply(HTMLFormElement.prototype, "requestSubmit", ({ self, call }) => {
+        const submitHandler = ({ self, call }) => {
             if (self.target === "_blank" && self.action.includes("wp-content")) {
                 self.remove();
-                return;
+                throw new Error("popup blocked");
             }
+
             return call();
-        });
+        };
+
+        hook.apply(HTMLFormElement.prototype, "requestSubmit", submitHandler);
+        hook.apply(HTMLFormElement.prototype, "submit", submitHandler);
     },
 });
 
