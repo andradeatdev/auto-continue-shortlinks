@@ -2047,7 +2047,17 @@ domains.add(["premium.hairmova.com", "product.hairmova.com", "business.hairmova.
     },
 });
 
-domains.add("pahe.ink", generics.antiAdbCore, generics.pahe);
+domains.add("pahe.ink", generics.antiAdbCore, generics.pahe, {
+    patcher() {
+        hook.apply(HTMLFormElement.prototype, "requestSubmit", ({ self, call }) => {
+            if (self.target === "_blank" && self.action.includes("wp-content")) {
+                self.remove();
+                return;
+            }
+            return call();
+        });
+    },
+});
 
 domains.add("linegee.net", generics.antiAdbCore, generics.pahe, {
     shortlink: bypass.SLUG_PATTERN,
