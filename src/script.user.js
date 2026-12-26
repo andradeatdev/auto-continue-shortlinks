@@ -1741,6 +1741,8 @@ const generics = {
                 };
                 return call([wrapper, ...rest]);
             });
+
+            hook.setter(Object.prototype, "__proto__", () => { });
         },
     },
     antiAdbCore: {
