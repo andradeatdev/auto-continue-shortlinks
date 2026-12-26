@@ -1405,6 +1405,7 @@ const bypass = {
         "rapidgator.net",
         "get4all.org",
         "ddlbase.com",
+        "safefileku.com",
     ],
 
     run(href, pathname, search, pattern, gate) {
