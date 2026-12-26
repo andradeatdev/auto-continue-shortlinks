@@ -171,6 +171,7 @@
 // @match              https://uploady.io/*
 // @match              https://apkadmin.com/*
 // @match              https://www.up-4ever.net/*
+// @match              https://up-4ever.net/*
 // @match              https://zdrive.to/*
 // @match              https://cloudfam.io/*
 // @match              https://www.nexusmods.com/*
@@ -2205,7 +2206,7 @@ domains.add("apkadmin.com", {
     },
 });
 
-domains.add("www.up-4ever.net", {
+domains.add(["www.up-4ever.net", "up-4ever.net"], {
     continue() {
         el.click(`button[name="method_free"]`);
         el.click("#downloadbtn.is-ready");
