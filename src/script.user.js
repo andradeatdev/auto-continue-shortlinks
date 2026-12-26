@@ -2489,6 +2489,17 @@ domains.add("app.khaddavi.net", {
 });
 
 domains.add("sfl.gl", {
+    shortlink: bypass.SLUG_PATTERN,
+    async cache() {
+        if (this.shortlink.test(location.pathname + location.search)) {
+            bypass.cache(location.href);
+            sessionStorage.setItem("acs-shortlink", location.href);
+            return;
+        }
+
+        const shortlink = sessionStorage.getItem("acs-shortlink");
+        if (shortlink && location.pathname.startsWith("/ready/go")) bypass.listener(shortlink);
+    },
     continue() {
         el.click("button", { match: { text: "OPEN LINK" }, wait: 500 });
     },
