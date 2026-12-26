@@ -2237,10 +2237,11 @@ domains.add("jobzhub.store", {
     },
 });
 
-domains.add("aknewz.xyz", {
+domains.add("aknewz.xyz", generics.visible, {
     continue() {
-        el.click("#next");
+        el.click("#next", { wait: 500 });
         el.click("#scroll:not(.hidden)", { limit: 2 });
+        el.click("#glink:not(.hidden)", { wait: 500 });
         el.click(captcha.turnstile("#surl"));
     },
 });
