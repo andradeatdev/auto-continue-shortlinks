@@ -77,6 +77,7 @@
 // @match              https://mtc1.higgsdominorpapk.com/*
 // @match              https://mtc1.jobyojna.com/*
 // @match              https://mtc1.evloadercarrompool.com/* 
+// @match              https://mtc1.uptestbook.in/* 
 // 
 // @match              https://echo.cararabic.com/*
 // @match              https://prime.poetryinurdu.pk/*
@@ -2886,10 +2887,19 @@ domains.add("shortxlinks.com", {
     },
 });
 
-domains.add(["mtc1.higgsdominorpapk.com", "mtc1.jobyojna.com"], generics.haste(), {
+domains.add(["mtc1.higgsdominorpapk.com", "mtc1.jobyojna.com", "mtc1.uptestbook.in"], generics.haste(), {
     continue() {
-        el.handle("form#wpsafelink-landing", node => node.submit());
-        el.follow("a#check-redirect-main-button[data-view-url]", { attr: "data-view-url" });
+        // Step 1
+        hook.dispatch({ type: "click", target: "#startImg" });
+        hook.dispatch({ type: "click", target: { is: "#hstReadingContinue", visible: true } });
+        hook.dispatch({ type: "click", target: { is: "#nextPostLink", visible: true } });
+        hook.dispatch({ type: "click", target: { is: "#nextPostLink:has(.timerComplete)", visible: true } });
+
+        // Step 2
+        hook.dispatch({ type: "click", target: { is: "#adClickContinueBtn", visible: true } });
+    },
+    patcher() {
+        el.hide("h1, h2, h3, h4, h5, p, figure, header, nav, #comments");
     },
 });
 
