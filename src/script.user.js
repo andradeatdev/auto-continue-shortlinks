@@ -368,7 +368,8 @@ const matcher = {
     },
 
     source(fn) {
-        return typeof fn === "function" ? fn.toString() : "";
+        const handler = typeof fn === "function" ? fn : fn?.handleEvent;
+        return typeof handler === "function" ? handler.toString() : "";
     },
 
     listener({ type, target, text } = {}) {
