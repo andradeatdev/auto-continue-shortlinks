@@ -1778,7 +1778,9 @@ const generics = {
                 return call([wrapper, ...rest]);
             });
 
-            hook.setter(Object.prototype, "__proto__", () => { });
+            hook.apply(Array, "isArray", ({ args: [value], call }) => {
+                return call() && !value.includes("byp_tamper");
+            });
         },
     },
     antiAdbCore: {
