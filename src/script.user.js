@@ -797,17 +797,43 @@ const hook = {
         });
     },
 
-    fire(input = {}) {
-        const matches = matcher.listener(input);
-        const init = { bubbles: true, cancelable: true, composed: true, view: win, ...input.event };
+    dispatch(input = {}) {
+        const { type, target, text, times = 1, event, wait = 0 } = input;
+        const matchesType = matcher.listener({ type });
+        const matchesText = matcher.listener({ text });
+        const init = { bubbles: true, cancelable: true, composed: true, view: win, ...event };
 
-        return hook.apply(win.EventTarget.prototype, "addEventListener", ({ self, args, call }) => {
+        const isFunction = handler => typeof handler === "function";
+
+        const isReady = (self, name, handler) => {
+            if (!matcher.node(self, target)) return false;
+            return isFunction(handler) || matchesText(self, name, handler);
+        };
+
+        const isStillReady = async (self, name, handler) => {
+            if (!isReady(self, name, handler)) return false;
+            if (wait <= 0) return true;
+
+            await safe.sleep(wait);
+            return self.isConnected !== false && isReady(self, name, handler);
+        };
+
+        const fire = (self, name) => {
+            const send = () => self.dispatchEvent(events.make(name, init));
+            for (let i = 0; i < times; i++) queueMicrotask(() => safe.run(send));
+        };
+
+        const fireWhenReady = async (self, name, handler) => {
+            while (!await isStillReady(self, name, handler)) await safe.sleep(250);
+            fire(self, name);
+        };
+
+        return hook.apply(EventTarget.prototype, "addEventListener", ({ self, args, call }) => {
             const [name, handler] = args;
             const result = call();
 
-            if (matches(self, name, handler)) {
-                queueMicrotask(() => safe.run(() => self.dispatchEvent(events.make(name, init))));
-            }
+            if (!matchesType(self, name, handler)) return result;
+            if (!isFunction(handler) || matchesText(self, name, handler)) fireWhenReady(self, name, handler);
 
             return result;
         });
@@ -2799,7 +2825,7 @@ domains.add("www.keeplinks.org", {
 
 domains.add("rapidgator.net", {
     continue() {
-        hook.fire({ type: "click", target: ".free .btn-free, .btn-download" });
+        hook.dispatch({ type: "click", target: ".free .btn-free, .btn-download" });
         el.click(captcha.turnstile("#submit-button"));
         el.click(".btn-download");
     },
