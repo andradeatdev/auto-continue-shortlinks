@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name               Pahe - Auto continue links
 // @namespace          https://greasyfork.org/users/821661
-// @version            1.35.23
+// @version            1.35.24
 // @description        Auto-continues shortlinks (pahe and similar hosts): clicks continue/download buttons, speeds up timers, and stores reached destinations on Cloudflare Worker for instant next-time access.
 // @author             hdyzen
 //
@@ -1768,7 +1768,7 @@ const generics = {
 
                 const wrapper = (resolve, reject) => {
                     const resolveMod = (value) => {
-                        if (Array.isArray(value) && value.length === 1 && typeof value[0] === "string") {
+                        if (Array.isArray(value) && value.length === 1 && typeof value[0] === "string" && value[0] !== "ok") {
                             return resolve([]);
                         }
                         return resolve(value);
@@ -1778,8 +1778,15 @@ const generics = {
                 return call([wrapper, ...rest]);
             });
 
-            hook.apply(Array, "isArray", ({ args: [value], call }) => {
-                return call() && !value.includes("byp_tamper");
+            hook.apply(Promise.prototype, "then", ({ args, self, call }) => {
+                const [onFulfilled] = args;
+                args[0] = (value) => {
+                    if (Array.isArray(value) && value.includes("byp_tamper")) {
+                        return onFulfilled?.([]);
+                    }
+                    return onFulfilled?.(value) ?? value;
+                };
+                return call(self, ...args);
             });
         },
     },
@@ -1876,6 +1883,7 @@ domains.add(["tpi.li", "oii.la", "srnky.com", "clksz.com", "aii.sh"], generics.a
         el.click("button:where(.btn-primary, .btn-success):not([disabled], .disabled)");
     },
     patcher() {
+        // navigation.addEventListener("navigate", ev => ev.preventDefault());
         attr.remove(":is(html, body)[style]", "style", { limit: 10 });
         hook.apply(win.Object, "getOwnPropertyDescriptor", ({ args: [obj, prop], call }) => {
             const desc = call();
