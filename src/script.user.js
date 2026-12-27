@@ -225,6 +225,8 @@ const win = typeof unsafeWindow === "undefined" ? window : unsafeWindow;
 // ===== L0 — base: safe, handle, matcher, ctx, storage, config, net =====
 
 const safe = {
+    signal: AbortSignal.timeout.bind(AbortSignal),
+
     run(fn, spec = {}) {
         const { onError = console.error } = spec;
         const fail = (error) => { onError(error); };
@@ -245,8 +247,12 @@ const safe = {
         }, { onError: () => { } });
     },
 
+    timeout(fn, ms) {
+        this.signal(ms).onabort = () => fn();
+    },
+
     sleep(ms) {
-        return new Promise(resolve => setTimeout(resolve, ms));
+        return new Promise(resolve => this.timeout(resolve, ms));
     },
 };
 
