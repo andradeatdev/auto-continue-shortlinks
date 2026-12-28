@@ -1440,6 +1440,7 @@ const bypass = {
         "get4all.org",
         "ddlbase.com",
         "safefileku.com",
+        "storage.googleapis.com",
     ],
 
     run(href, pathname, search, pattern, gate) {
