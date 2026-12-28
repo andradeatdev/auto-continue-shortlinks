@@ -1496,6 +1496,14 @@ const bypass = {
         navigation.navigate(destination, { info: "bypass_link" });
     },
 
+    remember(pattern) {
+        if (!pattern?.test(location.pathname + location.search)) return false;
+
+        this.cache(location.href);
+        sessionStorage.setItem("acs-shortlink", location.href);
+        return true;
+    },
+
     async follow(href, destination) {
         const result = await net.get(destination, {
             headers: {
