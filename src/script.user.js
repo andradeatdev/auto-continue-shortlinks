@@ -2146,11 +2146,6 @@ domains.add("pahe.plus", generics.antiAdbCore, generics.pahe, {
 domains.add("intercelestial.com", generics.antiAdbCore, generics.pahe, {
     shortlink: /^\/\?ht=[a-zA-Z0-9%]+$/,
     async cache() {
-        if (this.shortlink.test(location.pathname + location.search)) {
-            bypass.cache(location.href);
-            sessionStorage.setItem("acs-shortlink", location.href);
-        }
-
         const xxc = await dom.find("#xxc[href]");
         const shortlink = sessionStorage.getItem("acs-shortlink");
         if (xxc && shortlink) {
