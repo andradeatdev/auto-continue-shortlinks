@@ -1884,6 +1884,29 @@ const generics = {
             });
         },
     },
+    goGate: {
+        cache() {
+            navigation.addEventListener("navigate", async event => {
+                const dest = new URL(event.destination.url);
+                if (!this.gate.test(dest.pathname)) return;
+
+                const token = event.formData?.get("_token");
+                if (!token) return;
+
+                event.preventDefault();
+
+                const res = await net.post(dest.href, event.formData, { redirect: "manual" });
+                const header = /^location:\s*([^\n]+)/im.exec(res.raw?.responseHeaders)?.[1];
+                const url = header ?? res.url;
+
+                const shortlink = sessionStorage.getItem("acs-shortlink");
+                if (!shortlink || !url) return;
+
+                const destination = new URL(url);
+                bypass.save(shortlink, destination.href);
+            });
+        },
+    },
 };
 
 domains.add(["tpi.li", "oii.la", "srnky.com", "clksz.com", "aii.sh"], generics.antiAdbCore, generics.pahe, generics.visible, {
