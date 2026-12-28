@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name               Pahe - Auto continue links
 // @namespace          https://greasyfork.org/users/821661
-// @version            1.35.24
+// @version            1.35.25
 // @description        Auto-continues shortlinks (pahe and similar hosts): clicks continue/download buttons, speeds up timers, and stores reached destinations on Cloudflare Worker for instant next-time access.
 // @author             hdyzen
 //
@@ -1788,6 +1788,12 @@ const generics = {
                 };
                 return call(self, ...args);
             });
+
+            navigation.addEventListener("navigate", ev => {
+                // console.log(ev.destination);
+                const dest = new URL(ev.destination.url);
+                if (dest.hostname === location.hostname && /^\/[a-zA-Z0-9]{3,}\/[^/]+\/[^/]+/.test(dest.pathname)) ev.preventDefault();
+            });
         },
     },
     antiAdbCore: {
@@ -1883,7 +1889,6 @@ domains.add(["tpi.li", "oii.la", "srnky.com", "clksz.com", "aii.sh"], generics.a
         el.click("button:where(.btn-primary, .btn-success):not([disabled], .disabled)");
     },
     patcher() {
-        // navigation.addEventListener("navigate", ev => ev.preventDefault());
         attr.remove(":is(html, body)[style]", "style", { limit: 10 });
         hook.apply(win.Object, "getOwnPropertyDescriptor", ({ args: [obj, prop], call }) => {
             const desc = call();
