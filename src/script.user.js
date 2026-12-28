@@ -2939,6 +2939,8 @@ domains.add(["mtc1.higgsdominorpapk.com", "mtc1.jobyojna.com", "mtc1.uptestbook.
     continue() {
         // Step 1
         hook.dispatch({ type: "click", target: "#startImg" });
+        hook.dispatch({ type: "click", target: { is: "#hstScrollToNextTop", visible: true } });
+        hook.dispatch({ type: "click", target: { is: "#hstScrollToNextBottom", visible: true } });
         hook.dispatch({ type: "click", target: { is: "#hstReadingContinue", visible: true } });
         hook.dispatch({ type: "click", target: { is: "#nextPostLink", visible: true } });
         hook.dispatch({ type: "click", target: { is: "#nextPostLink:has(.timerComplete)", visible: true } });
