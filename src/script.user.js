@@ -1962,43 +1962,6 @@ domains.add(["exeygo.com", "cuttty.com"], generics.visible, generics.goGate, {
     },
 });
 
-domains.add(["cuttty.com", "cety.app", "cutlink.net", "cutnet.net", "cuttlinks.com"], generics.visible, {
-    shortlink: bypass.SLUG_PATTERN,
-    gate: /^\/go\/[A-Za-z0-9_-]{3,}$/,
-    cache() {
-        if (this.shortlink.test(location.pathname + location.search)) {
-            bypass.cache(location.href);
-            sessionStorage.setItem("acs-shortlink", location.href);
-        }
-
-        navigation.addEventListener("navigate", async event => {
-            const { formData, destination: { url } } = event;
-            const token = formData?.get("_token");
-            if (!token || !url.includes("/go/")) return;
-
-            event.preventDefault();
-
-            const res = await net.post(url, formData);
-
-            const shortlink = sessionStorage.getItem("acs-shortlink");
-            const destination = new URL(res.url);
-
-            bypass.save(shortlink, destination.href);
-        });
-    },
-    continue() {
-        el.handle("[data-ladder-state='open'] form#free-submit-form", node => node.submit());
-        el.click("[data-ladder-state='open'] #submit-button");
-    },
-    patcher() {
-        hook.trap(win, "vhit.detectAdblock", () => false);
-        hook.apply(win.JSON, "stringify", ({ call }) => {
-            const result = call();
-            if (!result.includes("network_control_blocked")) return call();
-        });
-    },
-});
-
 domains.add(["boost.ink", "bst.gg"], {
     async continue() {
         const { data } = await net.request(location.href);
