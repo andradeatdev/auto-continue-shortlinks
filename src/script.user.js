@@ -1443,13 +1443,6 @@ const bypass = {
         "storage.googleapis.com",
     ],
 
-    run(href, pathname, search, pattern, gate) {
-        if (!worker.url || !pattern?.test(pathname + search)) return;
-
-        this.cache(href);
-        this.listener(href, gate);
-    },
-
     trusted(hostname) {
         return this.finalDomains.some(domain => matcher.value(hostname, domain, { exact: true }));
     },
