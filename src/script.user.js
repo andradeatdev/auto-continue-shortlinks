@@ -1458,7 +1458,6 @@ const bypass = {
     },
 
     listener(href, gate) {
-        if (typeof navigation === "undefined") return;
         navigation.addEventListener("navigate", event => {
             if (event.info === "bypass_link") return;
             if (!event.cancelable || event.downloadRequest || event.hashChange) return;
@@ -1485,7 +1484,6 @@ const bypass = {
     },
 
     navigate(destination) {
-        if (typeof navigation === "undefined") return;
         navigation.navigate(destination, { info: "bypass_link" });
     },
 
