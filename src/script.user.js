@@ -125,16 +125,7 @@
 // @match              https://rekonise.com/*
 // 
 // @match              https://exeygo.com/*
-// @match              https://exe-links.com/*
-// @match              https://exe-urls.com/*
-// @match              https://exego.app/*
-// @match              https://exnion.com/*
-// 
 // @match              https://cuttty.com/*
-// @match              https://cety.app/*
-// @match              https://cutlink.net/*
-// @match              https://cutnet.net/*
-// @match              https://cuttlinks.com/*
 // 
 // @match              https://lnbz.la/*
 // @match              https://lnbzi.com/*
