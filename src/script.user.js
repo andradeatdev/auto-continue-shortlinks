@@ -1650,9 +1650,13 @@ const domains = {
         if (win._cf_chl_opt) return;
 
         const handler = this.compose(...parts.filter(Boolean));
-        const { href, pathname, search } = location;
+        const { href } = location;
 
-        handler.cache ??= () => bypass.run(href, pathname, search, handler.shortlink, handler.gate);
+        const isShortlink = config.cache && bypass.remember(handler.shortlink);
+
+        handler.cache ??= () => {
+            if (isShortlink) bypass.listener(href, handler.gate);
+        };
 
         commands.run();
         this.run("cache", config.cache, handler);
