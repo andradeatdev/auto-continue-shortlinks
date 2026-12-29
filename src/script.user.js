@@ -2048,14 +2048,13 @@ domains.add("pahe.ink", generics.antiAdbCore, generics.pahe, {
 
 domains.add("linegee.net", generics.antiAdbCore, generics.pahe, {
     shortlink: bypass.SLUG_PATTERN,
-    cache() {
-        if (this.shortlink.test(location.pathname + location.search)) {
-            bypass.cache(location.href);
-            sessionStorage.setItem("acs-shortlink", location.href);
-        }
-
+    async cache() {
+        const xxc = await dom.find("#xxc[href]");
         const shortlink = sessionStorage.getItem("acs-shortlink");
-        if (shortlink) bypass.listener(shortlink);
+        if (xxc && shortlink) {
+            window.stop();
+            bypass.save(shortlink, xxc.href);
+        }
     },
     continue() {
         el.click(".btn-primary", { wait: 4000 });
