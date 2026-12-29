@@ -2068,7 +2068,8 @@ domains.add("pahe.plus", generics.antiAdbCore, generics.pahe, {
         el.follow(".get-link[href^='https://']:not(.disabled)");
     },
     patcher() {
-        el.hide(".banner, body > [style*='fixed'], html > div");
+        el.hide(".banner, body > [style*='fixed'], html > div, a[target='_blank']");
+        el.remove("style", { match: { text: /(?:%3e|>)?(?:%41|A)(?:%64|d)(?:%3c|<)/i } });
     },
 });
 
