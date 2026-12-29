@@ -2724,15 +2724,6 @@ domains.add("fileroy.com", {
 
 domains.add("en.thenaukriadda.in", {
     shortlink: /^\/\?sid=.+$/,
-    cache() {
-        if (this.shortlink.test(location.pathname + location.search)) {
-            bypass.cache(location.href);
-            sessionStorage.setItem("acs-shortlink", location.href);
-        }
-
-        const shortlink = sessionStorage.getItem("acs-shortlink");
-        if (shortlink) bypass.listener(shortlink);
-    },
     continue() {
         el.click(".wp-block-button__link", { wait: 500, limit: 10 });
     },
