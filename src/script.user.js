@@ -578,7 +578,78 @@ const proxy = {
         };
     },
 
-    wrap(owner, property, traps, label) {
+    concealState() {
+        const bag = ctx.of("conceal");
+        bag.originals ??= new WeakMap();
+        bag.realms ??= new WeakSet();
+        bag.mirrors ??= new Set();
+        bag.applied ??= new WeakMap();
+        bag.paths ??= undefined;
+        bag.onMirror ??= undefined;
+        bag.mirrorArmed ??= false;
+        return bag;
+    },
+
+    onMirror(callback) {
+        const bag = proxy.concealState();
+        bag.onMirror = callback;
+        if (bag.mirrors.size > 0 && !bag.mirrorArmed) {
+            bag.mirrorArmed = true;
+            callback();
+        }
+    },
+
+    indexGlobal(map, key) {
+        const desc = Object.getOwnPropertyDescriptor(win, key);
+        if (!desc || !("value" in desc)) return;
+
+        const val = desc.value;
+        const isObj = val && (typeof val === "object" || typeof val === "function");
+        if (!isObj) return;
+
+        if (!map.has(val)) map.set(val, [key]);
+        if (typeof val !== "function") return;
+
+        const protoDesc = Object.getOwnPropertyDescriptor(val, "prototype");
+        const proto = protoDesc && "value" in protoDesc ? protoDesc.value : undefined;
+        if (proto && typeof proto === "object" && !map.has(proto)) {
+            map.set(proto, [key, "prototype"]);
+        }
+    },
+
+    buildPaths() {
+        const map = new WeakMap();
+        const roots = ["document", "performance", "console", "navigator", "history", "location"];
+
+        for (const key of roots) {
+            const desc = Object.getOwnPropertyDescriptor(win, key);
+            const val = desc && "value" in desc ? desc.value : safe.run(() => win[key]);
+            if (val && typeof val === "object") map.set(val, [key]);
+        }
+
+        for (const key of Object.getOwnPropertyNames(win)) proxy.indexGlobal(map, key);
+        return map;
+    },
+
+    pathOf(owner) {
+        if (!owner || typeof owner !== "object" && typeof owner !== "function") return;
+        if (owner === win) return [];
+
+        const bag = proxy.concealState();
+        bag.paths ??= proxy.buildPaths();
+        return bag.paths.get(owner);
+    },
+
+    resolvePath(root, path) {
+        let cur = root;
+        for (const key of path) {
+            if (!cur) return;
+            cur = cur[key];
+        }
+        return cur ?? undefined;
+    },
+
+    wrap(owner, property, traps, label, options = {}) {
         const target = owner[property];
 
         if (typeof target !== "function") {
@@ -599,38 +670,108 @@ const proxy = {
             return handle.make({ applied: false });
         }
 
-        return handle.make({ stop: undo });
+        const bag = proxy.concealState();
+        const path = options.mirror === false ? undefined : proxy.pathOf(owner);
+        if (!path) return handle.make({ stop: undo });
+
+        const entry = { path, property, traps, label, refs: new Set() };
+        bag.mirrors.add(entry);
+
+        if (!bag.mirrorArmed && bag.onMirror) {
+            bag.mirrorArmed = true;
+            bag.onMirror();
+        }
+
+        return handle.make({
+            stop: () => {
+                bag.mirrors.delete(entry);
+                undo();
+
+                for (const ref of entry.refs) {
+                    const realm = ref.deref();
+                    if (!realm) continue;
+                    const realmUndos = bag.applied.get(realm);
+                    const realmUndo = realmUndos?.get(entry);
+                    if (realmUndo) {
+                        realmUndo();
+                        realmUndos.delete(entry);
+                    }
+                }
+
+                entry.refs.clear();
+            },
+        });
     },
 
     conceal(fake, original) {
-        const bag = ctx.of("conceal");
-
-        bag.originals ??= new WeakMap();
+        const bag = proxy.concealState();
         bag.originals.set(fake, bag.originals.get(original) ?? original);
+        proxy.concealRealm(win);
+    },
 
-        if (bag.patched) return;
-        bag.patched = true;
+    concealRealm(realm) {
+        if (!realm?.Function?.prototype) return;
 
-        const proto = win.Function.prototype;
-        const native = win.Function.prototype.toString;
+        const bag = proxy.concealState();
+        const { Function: ctor } = realm;
+        if (bag.realms.has(ctor)) return;
+        bag.realms.add(ctor);
 
-        const toString = function () {
-            return native.call(bag.originals.get(this) ?? this);
+        const proto = ctor.prototype;
+        const native = proto.toString;
+        const { toString } = {
+            toString() {
+                return native.call(bag.originals.get(this) ?? this);
+            },
         };
 
         Object.defineProperties(toString, {
-            name: { value: "toString", configurable: true },
-            length: { value: 0, configurable: true },
+            name: { value: "toString", writable: false, enumerable: false, configurable: true },
+            length: { value: 0, writable: false, enumerable: false, configurable: true },
         });
 
         bag.originals.set(toString, native);
 
         proxy.swap(proto, "toString", (own) => Object.defineProperty(proto, "toString", {
+            value: toString,
+            writable: own?.writable ?? true,
+            enumerable: own?.enumerable ?? false,
             configurable: true,
-            enumerable: own?.enumerable ?? true,
-            get: () => toString,
-            set: () => { },
         }));
+    },
+
+    applyToRealm(realm) {
+        if (!realm || realm === win) return;
+        proxy.concealRealm(realm);
+
+        const bag = proxy.concealState();
+        let realmUndos = bag.applied.get(realm);
+        if (!realmUndos) {
+            realmUndos = new Map();
+            bag.applied.set(realm, realmUndos);
+        }
+
+        for (const entry of bag.mirrors) {
+            if (realmUndos.has(entry)) continue;
+            const realmOwner = proxy.resolvePath(realm, entry.path);
+            if (!realmOwner) continue;
+
+            const realmTarget = realmOwner[entry.property];
+            if (typeof realmTarget !== "function") continue;
+
+            const undo = proxy.swap(realmOwner, entry.property, (own) => {
+                const wrapped = new Proxy(realmTarget, entry.traps);
+                bag.originals.set(wrapped, realmTarget);
+
+                if (own && "value" in own) Object.defineProperty(realmOwner, entry.property, { ...own, value: wrapped });
+                else realmOwner[entry.property] = wrapped;
+            });
+
+            if (undo) {
+                realmUndos.set(entry, undo);
+                entry.refs.add(new WeakRef(realm));
+            }
+        }
     },
 };
 
@@ -652,22 +793,22 @@ const events = {
 };
 
 const hook = {
-    apply(owner, property, fn) {
+    apply(owner, property, fn, options) {
         return proxy.wrap(owner, property, {
             apply: (target, self, args) => fn({
                 target, self, args,
                 call: (next = args) => Reflect.apply(target, self, next),
             }),
-        }, "apply");
+        }, "apply", options);
     },
 
-    construct(owner, property, fn) {
+    construct(owner, property, fn, options) {
         return proxy.wrap(owner, property, {
             construct: (target, args, self) => fn({
                 target, args, self,
                 call: (next = args) => Reflect.construct(target, next, self),
             }),
-        }, "construct");
+        }, "construct", options);
     },
 
     define(owner, property, input) {
@@ -1025,10 +1166,15 @@ const frame = {
             [win.Range.prototype, "insertNode"],
         ];
 
-        const instrument = (node) => {
-            if (node instanceof HTMLIFrameElement) visitFrame(node);
-            if (typeof node.querySelectorAll !== "function") return;
-            for (const ifr of node.querySelectorAll("iframe")) visitFrame(ifr);
+        const isNode = (value) => value !== null && typeof value === "object" && typeof value.nodeType === "number";
+
+        const collectFrames = (node) => {
+            const frames = [];
+            if (node.nodeType === 1 && node.tagName === "IFRAME") frames.push(node);
+            if (typeof node.querySelectorAll === "function") {
+                for (const ifr of node.querySelectorAll("iframe")) frames.push(ifr);
+            }
+            return frames;
         };
 
         const visitFrame = (iframe) => {
@@ -1038,10 +1184,14 @@ const frame = {
         };
 
         this.watcher = handle.join(methods.map(([prototype, method]) => hook.apply(prototype, method, ({ args, call }) => {
+            const pending = [];
+            for (const arg of args) {
+                if (isNode(arg)) pending.push(...collectFrames(arg));
+            }
             const result = call();
-            for (const arg of args) if (arg instanceof Node) instrument(arg);
+            for (const ifr of pending) visitFrame(ifr);
             return result;
-        })));
+        }, { mirror: false })));
 
         return this.watcher;
     },
@@ -1650,6 +1800,7 @@ const domains = {
         };
 
         commands.run();
+        proxy.onMirror(() => frame.scope(proxy.applyToRealm));
         this.run("cache", config.cache, handler);
         this.run("patcher", config.patcher, handler);
         this.run("continue", config.continue, handler);
