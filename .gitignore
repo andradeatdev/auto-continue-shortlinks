@@ -49,7 +49,6 @@ src/backup.user.js
 # Agent instructions (local only)
 AGENTS.md
 INTERCELESTIAL-FOUNDS.md
-DETECTION-PATCH.md
 
 # Tools
 tools/
