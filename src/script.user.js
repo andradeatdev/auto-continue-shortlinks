@@ -1926,21 +1926,19 @@ const generics = {
                 return call([wrapper, ...rest]);
             });
 
-            hook.apply(Promise.prototype, "then", ({ args, self, call }) => {
-                const [onFulfilled] = args;
-                args[0] = (value) => {
-                    if (Array.isArray(value) && value.includes("byp_tamper")) {
-                        return onFulfilled?.([]);
-                    }
-                    return onFulfilled?.(value);
-                };
-                return call();
-            });
+            hook.apply(Promise.prototype, "then", ({ args, call }) => {
+                const [onFulfilled, onRejected] = args;
+                if (typeof onFulfilled !== "function") return call();
 
-            navigation.addEventListener("navigate", ev => {
-                // console.log(ev.destination);
-                const dest = new URL(ev.destination.url);
-                if (dest.hostname === location.hostname && /^\/[a-zA-Z0-9]{3,}\/[^/]+\/[^/]+/.test(dest.pathname)) ev.preventDefault();
+                const modOnFulfilled = function (value) {
+                    if (value?.includes?.("wit_hide") || value?.includes?.("byp_tamper")) {
+                        return onFulfilled.call(this, []);
+                    }
+
+                    return onFulfilled.call(this, value);
+                };
+
+                return call([modOnFulfilled, onRejected]);
             });
         },
     },
