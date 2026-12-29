@@ -1841,11 +1841,33 @@ const generics = {
     }),
     visible: {
         patcher() {
-            const visibleEvents = new Set(["blur", "focus", "focusout", "afterblur", "pageshow", "pagehide", "visibilitychange"]);
+            const visibleEvents = new Set([
+                "blur", "focus", "focusin", "focusout", "afterblur",
+                "pageshow", "pagehide",
+                "visibilitychange", "webkitvisibilitychange", "mozvisibilitychange",
+                "freeze", "resume",
+            ]);
 
-            hook.constant(document, "visibilityState", "visible");
-            hook.constant(document, "hidden", false);
-            hook.constant(document, "hasFocus", () => true);
+            const doc = Document.prototype;
+            hook.constant(doc, "visibilityState", "visible");
+            hook.constant(doc, "hidden", false);
+            hook.constant(doc, "webkitVisibilityState", "visible");
+            hook.constant(doc, "webkitHidden", false);
+            hook.constant(doc, "mozVisibilityState", "visible");
+            hook.constant(doc, "mozHidden", false);
+            hook.apply(doc, "hasFocus", () => true);
+
+            const blockInline = (target, props) => {
+                // eslint-disable-next-line unicorn/no-null
+                for (const prop of props) hook.define(target, prop, { get: () => null, set: () => { } });
+            };
+
+            blockInline(win, ["onblur", "onfocus", "onfocusin", "onfocusout", "onpagehide", "onpageshow"]);
+            blockInline(doc, [
+                "onblur", "onfocus", "onfocusin", "onfocusout",
+                "onvisibilitychange", "onwebkitvisibilitychange", "onmozvisibilitychange",
+                "onfreeze", "onresume",
+            ]);
 
             hook.apply(win.EventTarget.prototype, "addEventListener", ({ args: [type], call }) => {
                 if (typeof type === "string" && visibleEvents.has(type)) return;
