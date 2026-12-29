@@ -1779,9 +1779,9 @@ const generics = {
                     if (Array.isArray(value) && value.includes("byp_tamper")) {
                         return onFulfilled?.([]);
                     }
-                    return onFulfilled?.(value) ?? value;
+                    return onFulfilled?.(value);
                 };
-                return call(self, ...args);
+                return call();
             });
 
             navigation.addEventListener("navigate", ev => {
@@ -1948,7 +1948,7 @@ domains.add(["exeygo.com", "cuttty.com"], generics.visible, generics.goGate, {
         hook.trap(win, "vhit.detectAdblock", () => false);
         hook.apply(win.JSON, "stringify", ({ call }) => {
             const result = call();
-            if (!result.includes("network_control_blocked")) return call();
+            if (!result.includes("network_control_blocked")) return result;
         });
     },
 });
@@ -2484,12 +2484,6 @@ domains.add("app.khaddavi.net", {
 domains.add("sfl.gl", {
     shortlink: bypass.SLUG_PATTERN,
     async cache() {
-        if (this.shortlink.test(location.pathname + location.search)) {
-            bypass.cache(location.href);
-            sessionStorage.setItem("acs-shortlink", location.href);
-            return;
-        }
-
         const shortlink = sessionStorage.getItem("acs-shortlink");
         if (shortlink && location.pathname.startsWith("/ready/go")) bypass.listener(shortlink);
     },
