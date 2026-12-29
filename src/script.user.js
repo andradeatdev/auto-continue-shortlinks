@@ -178,7 +178,7 @@
 // @match              https://filekeeper.net/*
 // @match              https://dailyuploads.net/*
 // 
-// @exclude-match      https:/challenges.cloudflare.com/*
+// @exclude-match      https://challenges.cloudflare.com/*
 // 
 // @run-at             document-start
 // @icon               https://www.google.com/s2/favicons?domain=pahe.ink
