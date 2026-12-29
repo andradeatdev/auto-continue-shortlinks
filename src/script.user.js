@@ -2207,17 +2207,25 @@ domains.add(["premium.hairmova.com", "product.hairmova.com", "business.hairmova.
 
 domains.add("pahe.ink", generics.antiAdbCore, generics.pahe, {
     patcher() {
-        const submitHandler = ({ self, call }) => {
-            if (self.target === "_blank" && self.action.includes("wp-content")) {
-                self.remove();
-                throw new Error("popup blocked");
-            }
+        const isPopupUrl = url => typeof url === "string" && /\/wp-(?:content|includes)\//.test(url);
+        const findLink = ev => ev.composedPath().find((element) => element.matches?.("a[href], area[href]"));
 
-            return call();
-        };
+        addEventListener("pointerdown", event => {
+            const link = findLink(event);
+            if (!link || isPopupUrl(link.href)) return;
 
-        hook.apply(HTMLFormElement.prototype, "requestSubmit", submitHandler);
-        hook.apply(HTMLFormElement.prototype, "submit", submitHandler);
+            event.stopPropagation();
+            event.stopImmediatePropagation();
+        }, { capture: true });
+
+        addEventListener("click", event => {
+            const link = findLink(event);
+            if (!link || !isPopupUrl(link.href)) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+            event.stopImmediatePropagation();
+        }, { capture: true });
     },
 });
 
