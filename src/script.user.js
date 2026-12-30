@@ -420,18 +420,8 @@ const proxy = {
         bag.mirrors ??= new Set();
         bag.applied ??= new WeakMap();
         bag.paths ??= undefined;
-        bag.onMirror ??= undefined;
         bag.mirrorArmed ??= false;
         return bag;
-    },
-
-    onMirror(callback) {
-        const bag = proxy.concealState();
-        bag.onMirror = callback;
-        if (bag.mirrors.size > 0 && !bag.mirrorArmed) {
-            bag.mirrorArmed = true;
-            callback();
-        }
     },
 
     indexGlobal(map, key) {
@@ -512,9 +502,9 @@ const proxy = {
         const entry = { path, property, traps, label, refs: new Set() };
         bag.mirrors.add(entry);
 
-        if (!bag.mirrorArmed && bag.onMirror) {
+        if (!bag.mirrorArmed) {
             bag.mirrorArmed = true;
-            bag.onMirror();
+            frame.scope(proxy.applyToRealm);
         }
 
         return handle.make({
@@ -743,18 +733,6 @@ const hook = {
         };
     },
 
-    fetch(input = {}) {
-        const { url = "", value = {} } = input;
-        const isMatch = (target) => matcher.text(String(target?.url ?? target), url);
-
-        return proxy.wrap(win, "fetch", {
-            apply: (target, self, args) => {
-                const [requested] = args;
-                return isMatch(requested) ? Promise.resolve(new Response(value)) : Reflect.apply(target, self, args);
-            },
-        }, "fetch");
-    },
-
     listener(input = {}) {
         const matches = matcher.listener(input);
 
@@ -795,7 +773,7 @@ const hook = {
             fire(self, name);
         };
 
-        return hook.apply(EventTarget.prototype, "addEventListener", ({ self, args, call }) => {
+        return hook.apply(win.EventTarget.prototype, "addEventListener", ({ self, args, call }) => {
             const [name, handler] = args;
             const result = call();
 
@@ -1543,7 +1521,6 @@ const domains = {
         };
 
         commands.run();
-        proxy.onMirror(() => frame.scope(proxy.applyToRealm));
         this.run("cache", config.cache, handler);
         this.run("patcher", config.patcher, handler);
         this.run("continue", config.continue, handler);
@@ -1729,8 +1706,6 @@ const generics = {
 
                 return result;
             });
-
-            frame.scope(w => hook.apply(w.Element.prototype, "attachShadow", ({ call }) => call()));
         },
     },
     antiDevtool: {
@@ -2056,7 +2031,7 @@ domains.add(["upfilesgo.com", "upfiles.com"], {
         hook.trap(win, "vhit.detectAdblock", () => false);
         hook.apply(win.JSON, "stringify", ({ call }) => {
             const result = call();
-            if (!result.includes("network_control_blocked")) return call();
+            if (!result.includes("network_control_blocked")) return result;
         });
     },
 });
