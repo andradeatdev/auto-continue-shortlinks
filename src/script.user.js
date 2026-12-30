@@ -1010,7 +1010,7 @@ const frame = {
     },
 };
 
-// ===== L2 — API: el, captcha, worker, bypass =====
+// ===== L2 — API: el, captcha, bypass =====
 
 const el = {
     watch(target, handler, spec = {}) {
@@ -1212,29 +1212,8 @@ const captcha = {
     },
 };
 
-const worker = {
-    url: "https://shortlinks.zencore.fun",
-    links: {
-        find(href) {
-            return net.json("GET", `${worker.url}/api/check?url=${encodeURIComponent(href)}`);
-        },
-
-        save(href, destination) {
-            return net.json("POST", `${worker.url}/api/save`, { shortlink: href, destination });
-        },
-    },
-    titles: {
-        save(title, links) {
-            return net.json("POST", `${worker.url}/api/titles`, { title, links });
-        },
-
-        find(titles) {
-            return net.json("POST", `${worker.url}/api/titles/lookup`, { titles });
-        },
-    },
-};
-
 const bypass = {
+    url: "https://shortlinks.zencore.fun",
     SLUG_PATTERN: /^\/[A-Za-z0-9_-]{3,}$/,
     GATE_PATTERN: /^\/r\/[^/]+\/.+$/,
     finalDomains: [
@@ -1310,43 +1289,55 @@ const bypass = {
     },
 
     async cache(href) {
-        const { data } = await worker.links.find(href);
+        const { data } = await net.json("GET", `${bypass.url}/api/check?url=${encodeURIComponent(href)}`);
         if (data?.status !== "ok" || !data.destination) return;
 
         const url = new URL(data.destination);
         if (url.href === location.href || !this.trusted(url.hostname)) return;
 
-        this.navigate(url.href);
+        navigation.navigate(url.href, { info: "bypass_link" });
     },
 
     listener(href, gate) {
+        const shortlink = href ?? sessionStorage.getItem("acs-shortlink");
+        if (!shortlink) return;
+
+        const follow = async (destination) => {
+            const result = await net.get(destination, {
+                headers: {
+                    Referer: location.href,
+                    "Sec-Fetch-Dest": "document",
+                    "Sec-Fetch-Mode": "navigate",
+                    "Sec-Fetch-Site": "same-origin",
+                },
+            });
+
+            const final = new URL(result.url);
+            if (!this.trusted(final.hostname)) {
+                navigation.navigate(destination, { info: "bypass_link" });
+                return;
+            }
+            await this.save(shortlink, final.href);
+        };
+
         navigation.addEventListener("navigate", event => {
             if (event.info === "bypass_link") return;
             if (!event.cancelable || event.downloadRequest || event.hashChange) return;
 
             const dest = new URL(event.destination.url);
-            if (dest.href === href) return;
+            if (dest.href === shortlink) return;
 
             if (this.trusted(dest.hostname)) {
                 event.preventDefault();
-                this.save(href, dest.href);
+                this.save(shortlink, dest.href);
                 return;
             }
 
-            if (this.gate(dest, gate)) {
+            if (gate?.test(dest.pathname + dest.search)) {
                 event.preventDefault();
-                this.follow(href, dest.href);
+                follow(dest.href);
             }
         });
-    },
-
-    gate(dest, pattern) {
-        if (!pattern) return false;
-        return pattern.test(dest.pathname + dest.search);
-    },
-
-    navigate(destination) {
-        navigation.navigate(destination, { info: "bypass_link" });
     },
 
     remember(pattern) {
@@ -1357,38 +1348,31 @@ const bypass = {
         return true;
     },
 
-    async follow(href, destination) {
-        const result = await net.get(destination, {
-            headers: {
-                Referer: location.href,
-                "Sec-Fetch-Dest": "document",
-                "Sec-Fetch-Mode": "navigate",
-                "Sec-Fetch-Site": "same-origin",
-            },
-        });
+    async save(hrefOrDest, destination) {
+        const options = destination && typeof destination === "object" ? destination : undefined;
+        const hasExplicit = typeof destination === "string";
+        const href = hasExplicit ? hrefOrDest : sessionStorage.getItem("acs-shortlink");
+        const dest = hasExplicit ? destination : hrefOrDest;
 
-        const final = new URL(result.url);
-        if (!this.trusted(final.hostname)) { this.navigate(destination); return; }
-        await this.save(href, final.href);
-    },
-
-    async save(href, destination) {
-        if (typeof href !== "string" || typeof destination !== "string" || href === destination) {
+        if (typeof href !== "string" || typeof dest !== "string" || !href || href === dest) {
             return;
         }
 
-        const result = await Promise.race([worker.links.save(href, destination), safe.sleep(5000)]);
+        if (options?.stop) window.stop();
+
+        const request = net.json("POST", `${bypass.url}/api/save`, { shortlink: href, destination: dest });
+        const result = await Promise.race([request, safe.sleep(5000)]);
         if (result && result.data?.status !== "ok") console.error(result.data ?? result.error);
-        this.navigate(destination);
+        navigation.navigate(dest, { info: "bypass_link" });
     },
 
     async title(title, links) {
-        const { data } = await worker.titles.save(title, links);
+        const { data } = await net.json("POST", `${bypass.url}/api/titles`, { title, links });
         if (data?.status !== "ok") console.error(data);
     },
 
     async lookup(titles) {
-        const { data } = await worker.titles.find(titles);
+        const { data } = await net.json("POST", `${bypass.url}/api/titles/lookup`, { titles });
 
         if (data?.status !== "ok") console.error(data);
         if (!data?.results) return [];
@@ -1779,12 +1763,15 @@ const generics = {
                 const header = /^location:\s*([^\n]+)/im.exec(res.raw?.responseHeaders)?.[1];
                 const url = header ?? res.url;
 
-                const shortlink = sessionStorage.getItem("acs-shortlink");
-                if (!shortlink || !url) return;
-
-                const destination = new URL(url);
-                bypass.save(shortlink, destination.href);
+                const destination = safe.url(url);
+                if (destination) bypass.save(destination);
             });
+        },
+    },
+    xxc: {
+        async cache() {
+            const xxc = await el.find("#xxc[href]");
+            if (xxc) bypass.save(xxc.href, { stop: true });
         },
     },
 };
@@ -1943,16 +1930,8 @@ domains.add("pahe.ink", generics.antiAdbCore, generics.pahe, {
     },
 });
 
-domains.add("linegee.net", generics.antiAdbCore, generics.pahe, {
+domains.add("linegee.net", generics.antiAdbCore, generics.pahe, generics.xxc, {
     shortlink: bypass.SLUG_PATTERN,
-    async cache() {
-        const xxc = await el.find("#xxc[href]");
-        const shortlink = sessionStorage.getItem("acs-shortlink");
-        if (xxc && shortlink) {
-            window.stop();
-            bypass.save(shortlink, xxc.href);
-        }
-    },
     continue() {
         el.click(".btn-primary", { wait: 4000 });
     },
@@ -1970,16 +1949,8 @@ domains.add("pahe.plus", generics.antiAdbCore, generics.pahe, {
     },
 });
 
-domains.add("intercelestial.com", generics.antiAdbCore, generics.pahe, {
+domains.add("intercelestial.com", generics.antiAdbCore, generics.pahe, generics.xxc, {
     shortlink: /^\/\?ht=[a-zA-Z0-9%]+$/,
-    async cache() {
-        const xxc = await el.find("#xxc[href]");
-        const shortlink = sessionStorage.getItem("acs-shortlink");
-        if (xxc && shortlink) {
-            window.stop();
-            bypass.save(shortlink, xxc.href);
-        }
-    },
     continue() {
         el.watch(".myButton", node => node.click(), { limit: 3 });
     },
@@ -2397,9 +2368,8 @@ domains.add("app.khaddavi.net", {
 
 domains.add("sfl.gl", {
     shortlink: bypass.SLUG_PATTERN,
-    async cache() {
-        const shortlink = sessionStorage.getItem("acs-shortlink");
-        if (shortlink && location.pathname.startsWith("/ready/go")) bypass.listener(shortlink);
+    cache() {
+        if (location.pathname.startsWith("/ready/go")) bypass.listener();
     },
     continue() {
         el.click("button", { match: { text: "OPEN LINK" }, wait: 500 });
