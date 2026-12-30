@@ -45,7 +45,7 @@ Também funciona com `npm install`.
 - Use `group: "hosts"` para colocar a entrada na seção `Hosts`.
 - Use `match: "/path*"` para definir um padrão de caminho diferente.
 
-As propriedades `group` e `match` são removidas do arquivo final `dist/script.user.js`.
+A propriedade `match` é removida do arquivo final `dist/script.user.js`, enquanto `group` é mantida para uso em runtime.
 
 Depois de adicionar ou remover hosts, atualize a documentação em um commit separado:
 

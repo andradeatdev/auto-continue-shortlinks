@@ -45,7 +45,7 @@ You can also use `npm install`.
 - Add `group: "hosts"` to place an entry under the `Hosts` section.
 - Add `match: "/path*"` to customize the URL path pattern.
 
-Both `group` and `match` are stripped from the generated `dist/script.user.js`.
+`match` is stripped from the generated `dist/script.user.js`, while `group` is kept for runtime use.
 
 After adding or removing hosts, update the host documentation in a separate commit:
 
