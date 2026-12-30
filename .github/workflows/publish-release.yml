@@ -25,21 +25,49 @@ jobs:
       - name: Checkout main
         uses: actions/checkout@v4
 
+      - name: Check @version change
+        id: version
+        run: |
+          src_version=$(sed -nE 's|^//[[:space:]]+@version[[:space:]]+([^[:space:]]+).*|\1|p' src/script.user.js | head -n1)
+          if [ -z "$src_version" ]; then
+            echo "Missing @version in src/script.user.js" >&2
+            exit 1
+          fi
+
+          release_version=""
+          if git fetch --depth=1 origin release 2>/dev/null; then
+            release_version=$(git show origin/release:script.user.js 2>/dev/null | sed -nE 's|^//[[:space:]]+@version[[:space:]]+([^[:space:]]+).*|\1|p' | head -n1)
+          fi
+
+          echo "src=$src_version release=${release_version:-none}"
+          if [ "$src_version" = "$release_version" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping release: @version unchanged ($src_version)."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "current=$src_version" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Setup Node
+        if: steps.version.outputs.changed == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 24
 
       - name: Setup Bun
+        if: steps.version.outputs.changed == 'true'
         uses: oven-sh/setup-bun@v2
 
       - name: Install dependencies
+        if: steps.version.outputs.changed == 'true'
         run: bun install --frozen-lockfile --ignore-scripts
 
       - name: Build userscript
+        if: steps.version.outputs.changed == 'true'
         run: node scripts/build.mjs
 
       - name: Publish to release branch
+        if: steps.version.outputs.changed == 'true'
         run: |
           out=$(mktemp -d)
           cp dist/script.user.js "$out/script.user.js"
@@ -48,7 +76,7 @@ jobs:
           git -C "$out" config user.name "github-actions[bot]"
           git -C "$out" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C "$out" add script.user.js
-          git -C "$out" commit -m "build(release): sync from ${GITHUB_SHA::7}"
+          git -C "$out" commit -m "build(release): v${{ steps.version.outputs.current }} (${GITHUB_SHA::7})"
 
           git -C "$out" remote add origin "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"
           git -C "$out" push --force origin release
