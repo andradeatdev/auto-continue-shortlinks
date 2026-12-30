@@ -1573,7 +1573,7 @@ const generics = {
             });
         },
     },
-    getLink: {
+    link: {
         continue() {
             el.click(".get-link:not(.disabled)");
         },
@@ -1664,7 +1664,7 @@ const generics = {
             });
         },
     },
-    antiAdbCore: {
+    adb: {
         patcher() {
             const AD_REGEX = /pagead2.googlesyndication.com|securepubads.g.doubleclick.net|googletagservices.com|s.amazon-adsystem.com|googleadservices.com/;
 
@@ -1690,7 +1690,7 @@ const generics = {
             });
         },
     },
-    antiDevtool: {
+    devtools: {
         patcher() {
             hook.apply(win.Object, "defineProperty", ({ args: [target, name, desc], call }) => {
                 if (name === "id" && target instanceof win.Element && typeof desc?.get === "function") {
@@ -1867,7 +1867,7 @@ domains.add(["invest.datapendidikan.com", "crm.urlwebsite.com", "go.fakta.id"], 
     },
 });
 
-domains.add(["xut.io", "textfrog.com", "eduify.app", "gamescrate.app"], generics.getLink, {
+domains.add(["xut.io", "textfrog.com", "eduify.app", "gamescrate.app"], generics.link, {
     continue() {
         el.click("#sl-primary:not([disabled])", { match: { visible: true } });
     },
@@ -1904,7 +1904,7 @@ domains.add(["premium.hairmova.com", "product.hairmova.com", "business.hairmova.
     },
 });
 
-domains.add("pahe.ink", generics.antiAdbCore, generics.pahe, {
+domains.add("pahe.ink", generics.adb, generics.pahe, {
     patcher() {
         const isPopupUrl = url => typeof url === "string" && /\/wp-(?:content|includes)\//.test(url);
         const findLink = ev => ev.composedPath().find((element) => element.matches?.("a[href], area[href]"));
@@ -2260,7 +2260,7 @@ domains.add("inshorturl.in", {
     },
 });
 
-domains.add("blog.adlink.click", generics.getLink);
+domains.add("blog.adlink.click", generics.link);
 
 domains.add("bit.ly", {
     continue() {
@@ -2807,7 +2807,7 @@ domains.add("imagec.at", {
     },
 });
 
-domains.add("down.mdiaload.com", generics.antiAdbCore, {
+domains.add("down.mdiaload.com", generics.adb, {
     group: "hosts",
     continue() {
         el.click("input[name='method_free'][type='submit']");
