@@ -1738,15 +1738,15 @@ const generics = {
 
             hook.apply(win.console, "table", ({ args }) => win.console.log(...args));
 
-            hook.constant(win, "eruda");
-            hook.constant(win, "_vcOrigConsole");
+            hook.const(win, "eruda");
+            hook.const(win, "_vcOrigConsole");
             hook.apply(win.document, "querySelector", ({ args: [selector], call }) => {
                 if (selector === "#__vconsole.vc-toggle") return;
                 return call();
             });
         },
     },
-    goGate: {
+    gogate: {
         cache() {
             navigation.addEventListener("navigate", async event => {
                 const dest = new URL(event.destination.url);
@@ -1774,9 +1774,9 @@ const generics = {
     },
 };
 
-domains.add(["tpi.li", "oii.la", "srnky.com", "clksz.com", "aii.sh"], generics.antiAdbCore, generics.pahe, generics.visible, {
-    shortlink: bypass.SLUG_PATTERN,
-    gate: bypass.GATE_PATTERN,
+domains.add(["tpi.li", "oii.la", "srnky.com", "clksz.com", "aii.sh"], generics.adb, generics.pahe, generics.visible, {
+    shortlink: bypass.slug,
+    gate: bypass.gate,
     continue() {
         el.click("button:where(.btn-primary, .btn-success):not([disabled], .disabled)");
     },
@@ -1795,14 +1795,14 @@ domains.add(["financeehelp.com", "cloudhostt.com", "mortgageln.com", "financegui
         el.click("#getnewlink", { wait: 2500, match: { visible: true } });
     },
     patcher() {
-        hook.constant(win, "open", () => { });
+        hook.const(win, "open", () => { });
         el.hide("h1, h2, h3, h6, p, img, aside, ul, li, ol");
         el.hide("div", { match: { text: "Blocker" } });
     },
 });
 
-domains.add(["ouo.io", "ouo.press"], generics.haste(), generics.goGate, {
-    shortlink: bypass.SLUG_PATTERN,
+domains.add(["ouo.io", "ouo.press"], generics.haste(), generics.gogate, {
+    shortlink: bypass.slug,
     gate: /^\/xreallcygo\/[A-Za-z0-9_-]{3,}$/,
     continue() {
         el.click("#btn-main:not(.disabled)");
@@ -1810,8 +1810,8 @@ domains.add(["ouo.io", "ouo.press"], generics.haste(), generics.goGate, {
     },
 });
 
-domains.add(["exeygo.com", "cuttty.com"], generics.visible, generics.goGate, {
-    shortlink: bypass.SLUG_PATTERN,
+domains.add(["exeygo.com", "cuttty.com"], generics.visible, generics.gogate, {
+    shortlink: bypass.slug,
     gate: /^\/go\/[A-Za-z0-9_-]{3,}$/,
     continue() {
         el.watch("[data-ladder-state='open'] form#free-submit-form", node => node.submit());
@@ -1928,15 +1928,15 @@ domains.add("pahe.ink", generics.adb, generics.pahe, {
     },
 });
 
-domains.add("linegee.net", generics.antiAdbCore, generics.pahe, generics.xxc, {
-    shortlink: bypass.SLUG_PATTERN,
+domains.add("linegee.net", generics.adb, generics.pahe, generics.xxc, {
+    shortlink: bypass.slug,
     continue() {
         el.click(".btn-primary", { wait: 4000 });
     },
 });
 
-domains.add("pahe.plus", generics.antiAdbCore, generics.pahe, {
-    shortlink: bypass.SLUG_PATTERN,
+domains.add("pahe.plus", generics.adb, generics.pahe, {
+    shortlink: bypass.slug,
     continue() {
         el.watch(captcha.hcaptcha("#invisibleCaptchaShortlink:not([disabled])"), node => node.click());
         el.follow(".get-link[href^='https://']:not(.disabled)");
@@ -1947,15 +1947,15 @@ domains.add("pahe.plus", generics.antiAdbCore, generics.pahe, {
     },
 });
 
-domains.add("intercelestial.com", generics.antiAdbCore, generics.pahe, generics.xxc, {
+domains.add("intercelestial.com", generics.adb, generics.pahe, generics.xxc, {
     shortlink: /^\/\?ht=[a-zA-Z0-9%]+$/,
     continue() {
         el.watch(".myButton", node => node.click(), { limit: 3 });
     },
     patcher() {
         hook.apply(win, "open", () => { });
-        hook.constant(win, "LLct", "1");
-        hook.getter(win, "LLpd", () => Date.now() - 284);
+        hook.const(win, "LLct", "1");
+        hook.get(win, "LLpd", () => Date.now() - 284);
 
         el.hide(`.right-sidebar.penci_sidebar.container, .penci-home-popular-posts.container, p, ul, li, [href*="s0-greate"], #sidebar, .post-pagination, .single-breadcrumb.penci-breadcrumb.container, .penci-move-title-above.post-image, #footer-section, .post-related, #comments, .post-share.tags-share-box, .alignleft.wp-caption, #target.pk-page-ready > #sales-banner, html > div`);
     },
@@ -2021,8 +2021,8 @@ domains.add("uploadrar.com", {
     },
 });
 
-domains.add(["shrinkme.click", "shrinki.cc"], generics.getLink, generics.visible, {
-    shortlink: bypass.SLUG_PATTERN,
+domains.add(["shrinkme.click", "shrinki.cc"], generics.link, generics.visible, {
+    shortlink: bypass.slug,
     continue() {
         el.click(captcha.turnstile(":is(#invisibleCaptchaShortlink, .btn-captcha):not([disabled])"));
     },
@@ -2044,9 +2044,9 @@ domains.add(["themezon.net", "themepluginblog.com"], generics.visible, {
     },
 });
 
-domains.add("en.mrproblogger.com", generics.getLink, { shortlink: bypass.SLUG_PATTERN });
+domains.add("en.mrproblogger.com", generics.link, { shortlink: bypass.slug });
 
-domains.add(["horrorpay.online", "icutlink.com"], generics.getLink);
+domains.add(["horrorpay.online", "icutlink.com"], generics.link);
 
 domains.add("aradmag.online", generics.haste(), {
     continue() {
@@ -2123,9 +2123,9 @@ domains.add("toolskitpro.net", {
     },
 });
 
-domains.add(["lnbz.la", "lnbzi.com"], generics.antiAdbCore, generics.getLink, {
-    shortlink: bypass.SLUG_PATTERN,
-    gate: bypass.GATE_PATTERN,
+domains.add(["lnbz.la", "lnbzi.com"], generics.adb, generics.link, {
+    shortlink: bypass.slug,
+    gate: bypass.gate,
     continue() {
         el.click(captcha.turnstile("button.btn-primary"), { match: { text: "Continue", visible: true }, event: { cancelable: false } });
         el.click("button.btn-primary", { match: { text: "Get Link", visible: true }, event: { bubbles: false, cancelable: false } });
@@ -2365,16 +2365,16 @@ domains.add("app.khaddavi.net", {
 });
 
 domains.add("sfl.gl", {
-    shortlink: bypass.SLUG_PATTERN,
+    shortlink: bypass.slug,
     cache() {
-        if (location.pathname.startsWith("/ready/go")) bypass.listener();
+        if (location.pathname.startsWith("/ready/go")) bypass.listen();
     },
     continue() {
         el.click("button", { match: { text: "OPEN LINK" }, wait: 500 });
     },
 });
 
-domains.add("link4m.net", generics.getLink, {
+domains.add("link4m.net", generics.link, {
     patcher() {
         el.remove("body > div", { match: { text: "Adblock" } });
     },
@@ -2435,8 +2435,8 @@ domains.add("f95zone.to", {
         if (!k) return;
 
         const url = `${location.origin}${location.pathname}?k=${k}`;
-        bypass.cache(url);
-        bypass.listener(url);
+        bypass.check(url);
+        bypass.listen(url);
     },
     continue() {
         el.click(":has([name='w'][value]) .f95dl-go button", { match: { when: () => document.readyState === "complete" } });
@@ -2486,8 +2486,8 @@ domains.add("datavaults.co", {
     },
 });
 
-domains.add("link.snipcash.com", generics.getLink, {
-    shortlink: bypass.SLUG_PATTERN,
+domains.add("link.snipcash.com", generics.link, {
+    shortlink: bypass.slug,
     continue() {
         el.click(captcha.recaptcha("#invisibleCaptchaShortlink:not([disabled])"));
     },
@@ -2822,13 +2822,13 @@ domains.add("down.mdiaload.com", generics.adb, {
 });
 
 domains.add("linkjust.com", {
-    shortlink: bypass.SLUG_PATTERN,
+    shortlink: bypass.slug,
     cache() {
         if (!this.shortlink.test(location.pathname)) return;
 
         const { origin, pathname } = location;
-        bypass.cache(origin + pathname);
-        bypass.listener(origin + pathname);
+        bypass.check(origin + pathname);
+        bypass.listen(origin + pathname);
     },
     continue() {
         el.follow("#click.btn-success[href]");
