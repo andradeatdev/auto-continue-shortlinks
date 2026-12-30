@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name               Pahe - Auto continue links
 // @namespace          https://greasyfork.org/users/821661
-// @version            1.36.1
+// @version            1.36.2
 // @description        Auto-continues shortlinks (pahe and similar hosts): clicks continue/download buttons, speeds up timers, and stores reached destinations on Cloudflare Worker for instant next-time access.
 // @author             hdyzen
 //
@@ -1242,7 +1242,7 @@ const bypass = {
     domains: [
         "send.now",
         "1fichier.com",
-        "1024tera.com",
+        /^(?:[\w-]+\.)*1024tera\.com$/,
         /^(\w+\.)?gdflix\.(\w+)$/,
         /^(\w+\.)?gdlink\.(\w+)$/,
         "mega.nz",
@@ -1254,7 +1254,7 @@ const bypass = {
         "www.filecrypt.cc",
         "ouo.io",
         "ouo.press",
-        /^rentry.(org|co)$/,
+        /^rentry\.(org|co)$/,
         "bzzhr.to",
         "pixeldrain.com",
         "workupload.com",
@@ -1280,9 +1280,9 @@ const bypass = {
         "controlc.com",
         "telegra.ph",
         "filedm.com",
-        /^(?:www\.)?dropbox.com$/,
-        /^(?:new4.)?filepress.lat$/,
-        /^(?:www.)?linkbox.fun$/,
+        /^(?:www\.)?dropbox\.com$/,
+        /^(?:[\w-]+\.)*filepress\.lat$/,
+        /^(?:www\.)?linkbox\.fun$/,
         "link-center.net",
         "linkvertise.com",
         "pastebin.com",
@@ -1305,6 +1305,72 @@ const bypass = {
         "ddlbase.com",
         "safefileku.com",
         "storage.googleapis.com",
+        "www.turboimagehost.com",
+        "cloud.mail.ru",
+        "buzzheavier.com",
+        "filekeeper.net",
+        "my3cloud.com",
+        "new.gdtot.dad",
+        "note3s.top",
+        "uploadrar.com",
+        "paste.elenemigos.com",
+        "modrinth.com",
+        "ln5.sync.com",
+        "akirabox.to",
+        "www.terabox.com",
+        "mocha.my",
+        "letsupload.io",
+        "upaste.top",
+        /^(?:[\w-]+\.)*bunkr\.(?:cr|at|pk|si|site|lv|sx|black|by)$/,
+        "vidoza.net",
+        "voe.sx",
+        "www.uploadedpremiumlink.net",
+        "upfiles.com",
+        "skpaste.com",
+        "streamtape.com",
+        "legioncaliente.com",
+        "lnk.acb.im",
+        "dlinks.locuranime.com",
+        "imgpv.com",
+        "www.mp4upload.com",
+        "paste.monster",
+        "drive.klop.me",
+        "doodrive.com",
+        "sharer.pw",
+        "www.fireload.com",
+        "vidstreaming.org",
+        "transfer.it",
+        "zerobin.net",
+        "iceyfile.com",
+        "mxdrop.st",
+        "cloud.ryuugames.com",
+        "filester.me",
+        "clickndownload.org",
+        "justpaste.it",
+        /^(?:[\w-]+\.)*imgbox\.com$/,
+        "files.darkarmy.eu.org",
+        "nflf.dramaday.me",
+        "filecrypt.co",
+        "peeplink.in",
+        "t.me",
+        "l.unicorn.asso.eu.org",
+        "streamtape.net",
+        /^(?:[\w-]+\.)*dotflix\.website$/,
+        "acefile.co",
+        "luplaylu.com",
+        "1024terabox.com",
+        "slexy.org",
+        "hgcloud.to",
+        "streamfap.com",
+        "uploadg.com",
+        "etextpad.com",
+        "mods.to",
+        "pixhost.to",
+        "bowfile.com",
+        "clicknupload.cc",
+        /^(?:[\w-]+\.)*nicepaste\.com$/,
+        "mixdrop.ag",
+        "mixdrop.co",
     ],
 
     trusted(hostname) {
@@ -2731,7 +2797,7 @@ domains.add("shortxlinks.com", {
     },
 });
 
-domains.add(["mtc1.higgsdominorpapk.com", "mtc1.jobyojna.com", "mtc1.uptestbook.in"], generics.haste(), {
+domains.add(["mtc1.higgsdominorpapk.com", "mtc1.jobyojna.com", "mtc1.uptestbook.in", "mtc1.gujaratsetu.com"], generics.haste(), {
     continue() {
         // Step 1
         hook.dispatch({ type: "click", target: "#startImg" });
