@@ -1243,9 +1243,9 @@ const captcha = {
 
 const bypass = {
     url: "https://shortlinks.zencore.fun",
-    SLUG_PATTERN: /^\/[A-Za-z0-9_-]{3,}$/,
-    GATE_PATTERN: /^\/r\/[^/]+\/.+$/,
-    finalDomains: [
+    slug: /^\/[A-Za-z0-9_-]{3,}$/,
+    gate: /^\/r\/[^/]+\/.+$/,
+    domains: [
         "send.now",
         "1fichier.com",
         "1024tera.com",
@@ -1314,10 +1314,10 @@ const bypass = {
     ],
 
     trusted(hostname) {
-        return this.finalDomains.some(domain => matcher.value(hostname, domain, { exact: true }));
+        return this.domains.some(domain => matcher.value(hostname, domain, { exact: true }));
     },
 
-    async cache(href) {
+    async check(href) {
         const { data } = await net.json("GET", `${bypass.url}/api/check?url=${encodeURIComponent(href)}`);
         if (data?.status !== "ok" || !data.destination) return;
 
@@ -1327,7 +1327,7 @@ const bypass = {
         navigation.navigate(url.href, { info: "bypass_link" });
     },
 
-    listener(href, gate) {
+    listen(href, gate) {
         const shortlink = href ?? sessionStorage.getItem("acs-shortlink");
         if (!shortlink) return;
 
@@ -1372,7 +1372,7 @@ const bypass = {
     remember(pattern) {
         if (!pattern?.test(location.pathname + location.search)) return false;
 
-        this.cache(location.href);
+        this.check(location.href);
         sessionStorage.setItem("acs-shortlink", location.href);
         return true;
     },
@@ -1395,7 +1395,7 @@ const bypass = {
         navigation.navigate(dest, { info: "bypass_link" });
     },
 
-    async title(title, links) {
+    async record(title, links) {
         const { data } = await net.json("POST", `${bypass.url}/api/titles`, { title, links });
         if (data?.status !== "ok") console.error(data);
     },
@@ -1498,7 +1498,7 @@ const domains = {
         const isShortlink = config.cache && bypass.remember(handler.shortlink);
 
         handler.cache ??= () => {
-            if (isShortlink) safe.run(() => bypass.listener(href, handler.gate), { onError: error => console.error("[cache]", error) });
+            if (isShortlink) safe.run(() => bypass.listen(href, handler.gate), { onError: error => console.error("[cache]", error) });
         };
 
         commands.run();
@@ -2166,7 +2166,7 @@ domains.add("cloudfam.io", {
 });
 
 domains.add("uiil.ink", {
-    shortlink: bypass.SLUG_PATTERN,
+    shortlink: bypass.slug,
     continue() {
         el.click("#form-continue [type='submit']");
         el.click(captcha.turnstile("#invisibleCaptchaShortlink"));
@@ -2548,7 +2548,7 @@ domains.add("get-to.link", {
         const title = titleNode.textContent.trim();
         const links = [...pNode.querySelectorAll("a[href][target='_blank']")].map(l => l.href);
 
-        bypass.title(title, links);
+        bypass.record(title, links);
     },
     async continue() {
         if (!location.pathname.startsWith("/safegate/")) return;
@@ -2843,7 +2843,7 @@ domains.add("primepropertynow.com", {
             if (!article) return;
 
             const [id] = article.split("~", 1);
-            if (id) bypass.cache(`https://linkjust.com/${id}`);
+            if (id) bypass.check(`https://linkjust.com/${id}`);
         });
     },
     continue() {
