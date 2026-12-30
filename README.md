@@ -1,34 +1,79 @@
 # Pahe - Auto Continue Links
 
-**English** · [Português (BR)](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/README.pt-BR.md)
+**English** · [Português (BR)](README.pt-BR.md)
 
-[![Install on Greasy Fork](https://img.shields.io/badge/Install-Greasy_Fork-670000?style=flat-square)](https://greasyfork.org/scripts/593212)
-[![Greasy Fork version](https://img.shields.io/greasyfork/v/593212?style=flat-square&label=version)](https://greasyfork.org/scripts/593212)
-[![Greasy Fork installs](https://img.shields.io/greasyfork/dt/593212?style=flat-square&label=installs)](https://greasyfork.org/scripts/593212)
-[![Greasy Fork rating](https://img.shields.io/greasyfork/rating-count/593212?style=flat-square&label=rating)](https://greasyfork.org/scripts/593212)
-[![License](https://img.shields.io/github/license/andradeatdev/auto-continue-shortlinks?style=flat-square&logo=gnu)](LICENSE)
-[![Supported hosts](https://img.shields.io/badge/hosts-87%20supported-2EA44F?style=flat-square)](HOSTS.md)
+[![Install on Greasy Fork][badge-install]][greasyfork]
+[![Greasy Fork version][badge-version]][greasyfork]
+[![Greasy Fork installs][badge-installs]][greasyfork]
+[![Greasy Fork rating][badge-rating]][greasyfork]
+[![License][badge-license]](LICENSE)
+[![Supported hosts][badge-hosts]][hosts]
 
-> **Want support for a new site?** Comment on the [Site requests thread](https://github.com/andradeatdev/auto-continue-shortlinks/discussions/10).  
+A userscript that automates shortlinks on pahe.ink and other sites using the same hosts. Works with [Violentmonkey][violentmonkey] and Tampermonkey.
+
+- **Automated steps.** Clicks through continue buttons and removes clutter on supported pages.
+- **Shared cache.** Skips straight to the destination when another visitor has already reached it.
+- **Per-site controls.** Toggle caching, click automation, and timer/fix patches globally or per domain.
+
+> [!NOTE]
+> Want support for a new site? Comment on the [Site requests thread][discussions].  
 > Something stopped working? Use **Report URL issue** in the script menu.
 
-## Table of Contents
+## Install
 
-- [Pahe - Auto Continue Links](#pahe---auto-continue-links)
-- [Supported Hosts](#supported-hosts)
-- [Bypass Cache](#bypass-cache)
-- [Timer Acceleration](#timer-acceleration)
-- [Privacy](#privacy)
-- [Script Menu](#script-menu)
-- [Related Scripts](#related-scripts)
-- [Limitations](#limitations)
-- [Troubleshooting](#troubleshooting)
-- [Report an Issue / Request a New Host](#report-an-issue--request-a-new-host)
-- [License](#license)
+1. Install a userscript manager such as [Violentmonkey][violentmonkey] or Tampermonkey.
+2. Open the script page on [Greasy Fork][greasyfork] and click **Install**.
+3. Open a supported shortlink from [HOSTS.md][hosts] — the script runs automatically.
 
----
+## What it does
 
-This userscript handles shortlinks on pahe.ink and other sites that use the same hosts. It works with [Violentmonkey](https://violentmonkey.github.io/) and Tampermonkey. New hosts will be added over time.
+- **Bypass cache.** Checks a shared Cloudflare Worker (`https://shortlinks.zencore.fun`) for known destinations when you open supported shortlinks (`tpi.li`, `oii.la`, `intercelestial.com`, `pahe.plus`). When you reach a final file host (`send.now`, `mega.nz`, ...), the script saves the pair so the next visit can skip ahead. [Hosts list][hosts]
+- **Timer acceleration.** Shortens wait timers where possible. Hosts where the timer is accelerated are marked with `✅` in the **speeds up the timer** column of [HOSTS.md][hosts]. On hosts marked `—`, the countdown runs for its full length (often because the server validates it).
+- **Menu controls.** Toggle features globally or for a single site without editing the script. See [Script menu](#script-menu).
+
+## Privacy
+
+| Sent | Not sent | How to disable |
+| --- | --- | --- |
+| The shortlink URL you opened and the final destination URL you reached. | Everything else. | Turn off **Use cache** in the [script menu](#script-menu) (globally or for one domain). |
+
+## Script menu
+
+If your userscript manager supports menu commands, these options are available:
+
+| Command | What it does | Default |
+| --- | --- | --- |
+| **Use cache** | Toggles the shared bypass cache. Has a per-domain override (`This domain`). | On |
+| **Use continue** | Toggles continue/click automation on links. Has a per-domain override (`This domain`). | On |
+| **Use patcher** | Toggles patches and timer speedups. Has a per-domain override (`This domain`). | On |
+| **▶ Report URL issue** | Opens the GitHub **site broken** report form in a new tab. | – |
+| **▶ Support a new shortlink/host** | Opens the GitHub **site request** form in a new tab. | – |
+
+Toggle icons show the current state: **✔** on, **✘** off, **–** disabled globally. Clicking a toggle saves the change and reloads the page. The **▶** commands only open a form.
+
+## Limitations
+
+- Does not solve CAPTCHAs. Solve the challenge yourself and the script continues. See [CAPTCHAS.md][captchas] for hCaptcha's accessibility cookie.
+- Hosts that validate timers on the server cannot be sped up.
+- New pahe.ink domains may not work immediately. Add the domain manually in your userscript manager or wait for an update.
+- An ad blocker such as uBlock Origin or AdGuard helps.
+
+## Guides
+
+- [Supported hosts][hosts] — full table of supported shortlinks, timer/cache flags, and final destinations.
+- [Troubleshooting][troubleshooting] — common issues and fixes.
+- [CAPTCHAs][captchas] — manual steps and hCaptcha accessibility cookie setup.
+- [intercelestial.com issues][intercelestial] — site-specific fixes and Waterfox notes.
+- [Contributing][contributing] — local build, lint, docs script, and commit workflow.
+
+## Related scripts
+
+- [City - Auto Use Bypasses](https://github.com/andradeatdev/auto-use-bypasses) — uses bypass.city and similar bypass services on shortlinks.
+
+## Report an issue / request a new host
+
+- **Broken site:** use **Report URL issue** in the script menu or open the [Site stopped working][issue-broken] form.
+- **New site:** comment on the [Site requests][discussions] thread with at least 3 links and the steps.
 
 ## Supporters
 
@@ -37,66 +82,22 @@ Thanks to those who support this project:
 - Mikhail
 - Anonymous supporter
 
-## Supported Hosts
-
-The full list is in [HOSTS.md](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/docs/HOSTS.md).
-
-## Bypass Cache
-
-The script uses a Cloudflare Worker (`https://shortlinks.zencore.fun`) as a shared cache. If another user has already reached the destination through a shortlink, you go straight there.
-
-- **Reading:** when you open a supported shortlink (`tpi.li`, `oii.la`, `intercelestial.com`, `pahe.plus`), the script asks the Worker whether the destination is known. If it is, it navigates there and skips the timer.
-- **Writing:** when you land on a final file host (`send.now`, `mega.nz`, ...), the script sends the shortlink and its destination to the Worker. The next visit to that shortlink can then skip the page.
-
-## Timer Acceleration
-
-The script shortens wait timers where it can.
-
-Some hosts check the timer on the server. There the timer **can't be sped up**. The script still handles clicks and removes clutter, but the countdown runs for its full length. Hosts marked with `tuner-timer` in [HOSTS.md](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/docs/HOSTS.md) are the ones where this applies.
-
-## Privacy
-
-The Worker only gets two URLs (see [Bypass Cache](#bypass-cache)):
-
-- The shortlink you opened.
-- The destination you reached.
-
-Nothing else is sent. To opt out, switch **Use cache** off in the [script menu](#script-menu), globally or for one domain.
-
-## Script Menu
-
-If your userscript manager supports menu commands, these options are available:
-
-| Command | What it does | Default |
-|---|---|---|
-| **Use cache** | Toggles the [bypass cache](#bypass-cache). Has a per-domain override (`This domain`). | On |
-| **Use continue** | Toggles the continue/click automation on links. Has a per-domain override (`This domain`). | On |
-| **Use patcher** | Toggles the patcher fix/speedup. Has a per-domain override (`This domain`). | On |
-| **▶ Report URL issue** | Opens the GitHub **site broken** report form in a new tab. | – |
-| **▶ Support a new shortlink/host** | Opens the GitHub **site request** form in a new tab. | – |
-
-The three toggles show their state with an icon: **✔** on, **✘** off, **–** disabled globally. Clicking one changes the setting and reloads the page. The **▶** commands just open a form; they don't change a setting or reload anything.
-
-## Related Scripts
-
-- [City - Auto Use Bypasses](https://github.com/andradeatdev/auto-use-bypasses) — uses bypass.city and similar bypass services in shortlinks.
-
-## Limitations
-
-- This script **doesn't solve CAPTCHAs**. It clicks, removes clutter and handles other simple steps, but you still have to solve the challenge yourself. [CAPTCHAS.md](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/docs/CAPTCHAS.md) covers hCaptcha's accessibility cookie.
-- Some sites check the timer on the server, so it **can't be sped up** (see [Timer Acceleration](#timer-acceleration)).
-- pahe.ink adds new domains from time to time. A very new site may not work yet. You can add the domain manually in your userscript manager or wait for an update.
-- An ad blocker such as uBlock Origin or AdGuard helps.
-
-## Troubleshooting
-
-For a script that does nothing, CAPTCHAs, timers, the cache or intercelestial.com problems, see [TROUBLESHOOTING.md](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/docs/TROUBLESHOOTING.md).
-
-## Report an Issue / Request a New Host
-
-- **A site stopped working:** use **Report URL issue** in the script menu or open the [Site stopped working](https://github.com/andradeatdev/auto-continue-shortlinks/issues/new?template=site-broken.yml) form.
-- **A new site should be supported:** comment on the [Site requests](https://github.com/andradeatdev/auto-continue-shortlinks/discussions/10) thread with at least 3 links and the steps.
-
 ## License
 
-**GPL-3.0** — © 2024-2026 hdyzen (andradeatdev). Copies, modifications and redistributions must keep the copyright notice and stay under GPL-3.0. See [LICENSE](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/LICENSE).
+GPL-3.0, © 2024-2026 hdyzen (andradeatdev). Copies, modifications, and redistributions must keep the copyright notice and stay under GPL-3.0. See [LICENSE](LICENSE).
+
+[badge-install]: https://img.shields.io/badge/Install-Greasy_Fork-670000?style=flat-square
+[badge-version]: https://img.shields.io/greasyfork/v/593212?style=flat-square&label=version
+[badge-installs]: https://img.shields.io/greasyfork/dt/593212?style=flat-square&label=installs
+[badge-rating]: https://img.shields.io/greasyfork/rating-count/593212?style=flat-square&label=rating
+[badge-license]: https://img.shields.io/github/license/andradeatdev/auto-continue-shortlinks?style=flat-square&logo=gnu
+[badge-hosts]: https://img.shields.io/badge/hosts-148%20supported-2EA44F?style=flat-square
+[greasyfork]: https://greasyfork.org/scripts/593212
+[violentmonkey]: https://violentmonkey.github.io/
+[hosts]: docs/HOSTS.md
+[captchas]: docs/CAPTCHAS.md
+[troubleshooting]: docs/TROUBLESHOOTING.md
+[intercelestial]: docs/INTERCELESTIAL_ISSUES.md
+[contributing]: CONTRIBUTING.md
+[discussions]: https://github.com/andradeatdev/auto-continue-shortlinks/discussions/10
+[issue-broken]: https://github.com/andradeatdev/auto-continue-shortlinks/issues/new?template=site-broken.yml
