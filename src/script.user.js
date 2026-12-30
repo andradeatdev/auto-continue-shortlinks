@@ -1032,37 +1032,40 @@ const frame = {
     },
 };
 
-// ===== L2 — API: dom, attr, prop, el, captcha, worker, bypass =====
+// ===== L2 — API: el, captcha, worker, bypass =====
 
-const dom = {
-    watch(selector, handler, spec = {}) {
-        const { match, limit = Infinity, root = document } = spec;
+const el = {
+    watch(target, handler, spec = {}) {
+        const { match, limit = Infinity, repeat = false, root = document } = spec;
+
+        if (target instanceof Node) {
+            if (!matcher.node(target, match)) return handle.make({ applied: false });
+            return handle.make({ done: Promise.resolve(safe.run(() => handler(target))) });
+        }
 
         const seen = new WeakSet();
-
         let handled = 0;
         let isStopped = false;
         let isRunning = false;
         let isDirty = false;
-
         const { promise: done, resolve: settle } = Promise.withResolvers();
 
         const visit = async (node) => {
-            if (seen.has(node)) return;
+            if (!repeat && seen.has(node)) return;
 
             const result = await safe.run(() => handler(node));
             if (result?.stop === true) return watcher.stop();
             if (result?.continue === true) return;
 
-            seen.add(node);
+            if (!repeat) seen.add(node);
             if (++handled >= limit) watcher.stop();
         };
 
         const sweep = async () => {
-            const found = this.select(selector, { match, root });
-
+            const found = shadow.select(target, root);
             for (const node of found) {
                 if (isStopped) break;
+                if (!node?.isConnected || !matcher.node(node, match)) continue;
                 await visit(node);
             }
         };
@@ -1093,187 +1096,105 @@ const dom = {
         return watcher;
     },
 
-    find(selector, spec = {}) {
+    async find(target, spec = {}) {
         const { match, timeout = 0, root } = spec;
-        const { promise, resolve, reject } = Promise.withResolvers();
 
-        let timer;
-        let stop = () => { };
+        const one = (selector) => {
+            const { promise, resolve, reject } = Promise.withResolvers();
 
-        if (timeout > 0) {
-            timer = setTimeout(() => {
-                stop();
-                reject(new Error(`Timeout of ${timeout}ms reached waiting for: ${typeof selector === "string" ? selector : "<element>"}`));
-            }, timeout);
+            let timer;
+            let stop = () => { };
+
+            if (timeout > 0) {
+                timer = setTimeout(() => {
+                    stop();
+                    reject(new Error(`Timeout of ${timeout}ms reached waiting for: ${typeof selector === "string" ? selector : "<element>"}`));
+                }, timeout);
+            }
+
+            const watcher = el.watch(selector, node => {
+                clearTimeout(timer);
+                resolve(node);
+                return { stop: true };
+            }, { match, root });
+
+            stop = () => watcher.stop();
+            return promise;
+        };
+
+        if (target && typeof target === "object" && !(target instanceof Node)) {
+            const entries = Object.entries(target);
+            const nodes = await Promise.all(entries.map(([, selector_2]) => one(selector_2)));
+            return Object.fromEntries(entries.map(([key], i) => [key, nodes[i]]));
         }
 
-        const watcher = this.watch(selector, node => {
-            clearTimeout(timer);
-            resolve(node);
-            return { stop: true };
-        }, { match, root });
-
-        stop = () => watcher.stop();
-
-        return promise;
+        return one(target);
     },
 
-    async finds(selectors, spec = {}) {
-        const entries = Object.entries(selectors);
-        const nodes = await Promise.all(entries.map(([, target]) => this.find(target, spec)));
-        return Object.fromEntries(entries.map(([key], i) => [key, nodes[i]]));
-    },
-
-    *select(target, spec = {}) {
-        const { match, root = document } = spec;
-        const nodes = shadow.select(target, root);
-
-        for (const node of nodes) {
-            if (node?.isConnected && matcher.node(node, match)) yield node;
-        }
-    },
-};
-
-const attr = {
-    async get(target, name, spec = {}) {
-        const { match, timeout } = spec;
-        const node = await dom.find(target, { match, timeout });
-        return node.getAttribute(name);
-    },
-
-    set(target, values, spec = {}) {
-        const { limit = 1, match } = spec;
-
-        return dom.watch(target, node => {
-            for (const [key, value] of Object.entries(values)) node.setAttribute(key, value);
-        }, { limit, match });
-    },
-
-    remove(target, names, spec = {}) {
-        const list = [names].flat();
-        const { limit = 1, match } = spec;
-        let remaining = limit;
-
-        return dom.watch(target, node => {
-            for (const name of list) node.removeAttribute(name);
-            return --remaining <= 0 ? { stop: true } : { continue: true };
-        }, { match });
-    },
-};
-
-const prop = {
-    async get(target, name, spec = {}) {
-        const { match, timeout } = spec;
-        const node = await dom.find(target, { match, timeout });
-        return node[name];
-    },
-
-    set(target, values, spec = {}) {
-        const { limit = 1, match } = spec;
-
-        return dom.watch(target, node => {
-            for (const [key, value] of Object.entries(values)) node[key] = value;
-        }, { limit, match });
-    },
-
-    remove(target, names, spec = {}) {
-        const list = [names].flat();
-        const { limit = 1, match } = spec;
-
-        return dom.watch(target, node => {
-            for (const name of list) delete node[name];
-        }, { limit, match });
-    },
-};
-
-const el = {
     click(target, spec = {}) {
-        const { wait = 0, scroll = false, times = 1, event, limit = 1, match } = spec;
+        const { wait = 0, scroll = false, event, limit = 1, repeat = true, match } = spec;
         const { behavior = "smooth", block = "center", inline = "center" } = scroll === true ? {} : scroll;
         const init = { bubbles: true, cancelable: true, composed: true, view: win, ...event };
-        let remaining = limit;
 
-        return this.handle(target, async node => {
+        return el.watch(target, async node => {
             if (wait > 0) {
                 await safe.sleep(wait);
                 if (!node.isConnected || !matcher.node(node, match)) return { continue: true };
             }
 
             if (scroll !== false) node.scrollIntoView({ behavior, block, inline });
-            for (let i = 0; i < times; i++) node.dispatchEvent(new MouseEvent("click", init));
-
-            return --remaining <= 0 ? { stop: true } : { continue: true };
-        }, { match });
+            node.dispatchEvent(new MouseEvent("click", init));
+        }, { limit, repeat, match });
     },
 
     scroll(target, spec = {}) {
         const { behavior = "smooth", block = "center", inline = "center", limit = 1, match } = spec;
-
-        return this.handle(target, node => node.scrollIntoView({ behavior, block, inline }), { limit, match });
+        return el.watch(target, node => node.scrollIntoView({ behavior, block, inline }), { limit, match });
     },
 
     remove(target, spec = {}) {
         const { limit, match } = spec;
-
-        return this.handle(target, node => node.remove(), { limit, match });
-    },
-
-    stash(target, spec = {}) {
-        const { limit = 1, match } = spec;
-
-        return this.handle(target, node => {
-            const wrapper = document.createElement("div");
-
-            wrapper.style.cssText = `
-                visibility: hidden !important;
-                pointer-events: none !important;
-                opacity: 0 !important;
-            `;
-
-            document.body.append(wrapper);
-            wrapper.append(node);
-        }, { limit, match });
+        return el.watch(target, node => node.remove(), { limit, match });
     },
 
     hide(target, spec = {}) {
-        const { limit, match, root } = spec;
-        const { styles } = ctx.of("hide", { styles: new WeakMap() });
+        const { others = false, limit, match, root = document } = spec;
+        const rule = "[data-acs-hide] { display: none !important; }";
+        const state = ctx.of("hide", { scopes: new WeakSet(), styles: new WeakMap() });
 
-        return this.handle(target, node => {
-            const scope = node.getRootNode();
-
-            if (!styles.get(scope)?.isConnected) {
-                const style = document.createElement("style");
-                style.textContent = "[data-acs-hide] { display: none !important; }";
-                (scope.documentElement ?? scope).append(style);
-                styles.set(scope, style);
-            }
-
-            node.dataset.acsHide = "";
-        }, { limit, match, root });
-    },
-
-    others(target, spec = {}) {
-        const { limit, match, root } = spec;
-        const { scopes } = ctx.of("hide", { scopes: new WeakSet() });
-
-        return this.handle(":not(html, body, head, script, style, link, meta)", node => {
-            const targets = [...dom.select(target, { match, root })];
-            if (targets.length === 0) return { continue: true };
-
-            if (targets.some(t => node === t || node.contains(t) || t.contains(node))) {
-                return { continue: true };
-            }
-
+        const applyStyle = (node) => {
             const scope = node.getRootNode?.() ?? document;
+            if (state.scopes.has(scope) || state.styles.get(scope)?.isConnected) return;
 
-            if (!scopes.has(scope)) {
+            const adopted = safe.run(() => {
                 const sheet = new CSSStyleSheet();
-                sheet.replaceSync("[data-acs-hide] { display: none !important; }");
-                scope.adoptedStyleSheets = [...scope.adoptedStyleSheets, sheet];
-                scopes.add(scope);
-            }
+                sheet.replaceSync(rule);
+                scope.adoptedStyleSheets.push(sheet);
+                state.scopes.add(scope);
+                return true;
+            }, { onError: () => { } });
 
+            if (adopted) return;
+
+            const style = document.createElement("style");
+            style.textContent = rule;
+            (scope.documentElement ?? scope).append(style);
+            state.styles.set(scope, style);
+        };
+
+        if (others) {
+            return el.watch(":not(html, body, head, script, style, link, meta)", node => {
+                const targets = [...shadow.select(target, root)].filter(t => t?.isConnected && matcher.node(t, match));
+                if (targets.length === 0) return { continue: true };
+                if (targets.some(t => node === t || node.contains(t) || t.contains(node))) return { continue: true };
+
+                applyStyle(node);
+                node.dataset.acsHide = "";
+            }, { limit, root });
+        }
+
+        return el.watch(target, node => {
+            applyStyle(node);
             node.dataset.acsHide = "";
         }, { limit, match, root });
     },
@@ -1281,24 +1202,11 @@ const el = {
     follow(target, spec = {}) {
         const { attr: name = "href", limit = 1, match } = spec;
 
-        return this.handle(target, node => {
+        return el.watch(target, node => {
             const value = safe.url(node.getAttribute(name));
             if (!value || value === location.href) return { continue: true };
             location.assign(value);
         }, { limit, match: { attrs: { [name]: true }, ...match } });
-    },
-
-    handle(target, handler, spec = {}) {
-        const { match } = spec;
-
-        if (target instanceof Node) {
-            if (!matcher.node(target, match)) return handle.make({ applied: false });
-
-            const done = Promise.resolve(safe.run(() => handler(target)));
-            return handle.make({ done });
-        }
-
-        return dom.watch(target, handler, spec);
     },
 };
 
@@ -1317,7 +1225,7 @@ const captcha = {
             node.dataset.recaptchaSolved = "";
         };
 
-        dom.watch("#g-recaptcha-response", (node) => {
+        el.watch("#g-recaptcha-response", (node) => {
             setTimeout(() => poll(node), 500);
             return { stop: true };
         });
@@ -1713,7 +1621,7 @@ const generics = {
     },
     pahe: {
         patcher() {
-            dom.find("link[href*='120x600-']").then(n => { n.href = "data:text/css,/120x600-x"; });
+            el.find("link[href*='120x600-']").then(n => { n.href = "data:text/css,/120x600-x"; });
 
             hook.apply(win.EventTarget.prototype, "dispatchEvent", ({ args: [event], call }) => {
                 if (event.type === "DOMContentLoaded") return;
@@ -1913,7 +1821,7 @@ domains.add(["tpi.li", "oii.la", "srnky.com", "clksz.com", "aii.sh"], generics.a
         el.click("button:where(.btn-primary, .btn-success):not([disabled], .disabled)");
     },
     patcher() {
-        attr.remove(":is(html, body)[style]", "style", { limit: 10 });
+        el.watch(":is(html, body)[style]", node => node.removeAttribute("style"), { limit: 10, repeat: true });
         hook.apply(win.Object, "getOwnPropertyDescriptor", ({ args: [obj, prop], call }) => {
             const desc = call();
             return prop === "isTrusted" && obj instanceof Event ? { ...desc, get: () => true } : desc;
@@ -1946,7 +1854,7 @@ domains.add(["exeygo.com", "cuttty.com"], generics.visible, generics.goGate, {
     shortlink: bypass.SLUG_PATTERN,
     gate: /^\/go\/[A-Za-z0-9_-]{3,}$/,
     continue() {
-        el.handle("[data-ladder-state='open'] form#free-submit-form", node => node.submit());
+        el.watch("[data-ladder-state='open'] form#free-submit-form", node => node.submit());
         el.click("[data-ladder-state='open'] #submit-button");
     },
     patcher() {
@@ -2029,7 +1937,7 @@ domains.add(["premium.hairmova.com", "product.hairmova.com", "business.hairmova.
         el.click("#safegate-proceed-btn", { match: { visible: true } });
         el.click("#safegate-go", { match: { visible: true } });
 
-        dom.watch("#safegate-reveal-overlay > div > div > span", node => {
+        el.watch("#safegate-reveal-overlay > div > div > span", node => {
             storage.global().set("no-bots-allowed", node.textContent.trim());
             window.close();
         });
@@ -2063,7 +1971,7 @@ domains.add("pahe.ink", generics.antiAdbCore, generics.pahe, {
 domains.add("linegee.net", generics.antiAdbCore, generics.pahe, {
     shortlink: bypass.SLUG_PATTERN,
     async cache() {
-        const xxc = await dom.find("#xxc[href]");
+        const xxc = await el.find("#xxc[href]");
         const shortlink = sessionStorage.getItem("acs-shortlink");
         if (xxc && shortlink) {
             window.stop();
@@ -2078,7 +1986,7 @@ domains.add("linegee.net", generics.antiAdbCore, generics.pahe, {
 domains.add("pahe.plus", generics.antiAdbCore, generics.pahe, {
     shortlink: bypass.SLUG_PATTERN,
     continue() {
-        el.handle(captcha.hcaptcha("#invisibleCaptchaShortlink:not([disabled])"), node => node.click());
+        el.watch(captcha.hcaptcha("#invisibleCaptchaShortlink:not([disabled])"), node => node.click());
         el.follow(".get-link[href^='https://']:not(.disabled)");
     },
     patcher() {
@@ -2090,7 +1998,7 @@ domains.add("pahe.plus", generics.antiAdbCore, generics.pahe, {
 domains.add("intercelestial.com", generics.antiAdbCore, generics.pahe, {
     shortlink: /^\/\?ht=[a-zA-Z0-9%]+$/,
     async cache() {
-        const xxc = await dom.find("#xxc[href]");
+        const xxc = await el.find("#xxc[href]");
         const shortlink = sessionStorage.getItem("acs-shortlink");
         if (xxc && shortlink) {
             window.stop();
@@ -2098,7 +2006,7 @@ domains.add("intercelestial.com", generics.antiAdbCore, generics.pahe, {
         }
     },
     continue() {
-        el.handle(".myButton", node => node.click(), { limit: 3 });
+        el.watch(".myButton", node => node.click(), { limit: 3 });
     },
     patcher() {
         hook.apply(win, "open", () => { });
@@ -2140,8 +2048,8 @@ domains.add("www.file-upload.org", {
 domains.add(["upfilesgo.com", "upfiles.com"], {
     group: "hosts",
     continue() {
-        el.handle("form#free-download-form", node => node.submit());
-        el.handle(`form#file-captcha${captcha.turnstile()}`, node => node.submit());
+        el.watch("form#free-download-form", node => node.submit());
+        el.watch(`form#file-captcha${captcha.turnstile()}`, node => node.submit());
         el.click("#go-link[data-ladder-state='open'] #link-button");
     },
     patcher() {
@@ -2327,7 +2235,7 @@ domains.add("coinclix.co", {
         el.click("#link-card > #btnVerification");
         el.follow("#link-card > .btn-primary[href]");
 
-        const linkInstructions = await dom.find("#link-instructions-body");
+        const linkInstructions = await el.find("#link-instructions-body");
         const keys = linkInstructions.querySelectorAll("kbd");
         const key = keys[keys.length - 1];
         const url = `https://geekgrove.net/?key=${key.textContent}`;
@@ -2338,7 +2246,7 @@ domains.add("coinclix.co", {
         });
 
         storage.global().watch("geekgrove-return-key", async (newValue) => {
-            prop.set("#link-card input#verificationCode", { value: newValue });
+            el.watch("#link-card input#verificationCode", node => { node.value = newValue; }, { limit: 1 });
             el.click("#link-card button#btnVerification");
         });
     },
@@ -2368,7 +2276,7 @@ domains.add("geekgrove.net", {
         el.click("#btnLinkContinue", { match: { text: "Verify" } });
         el.click("#btnLpcont", { match: { text: "Continue" } });
 
-        const returnKey = await dom.find("#linkResHeader kbd");
+        const returnKey = await el.find("#linkResHeader kbd");
         storage.global().set("geekgrove-return-key", returnKey.textContent);
         window.close();
     },
@@ -2667,7 +2575,7 @@ domains.add("dailyuploads.net", generics.haste(), {
 
 domains.add("psarips.is", {
     async cache() {
-        const entry = await dom.find(".entry-inner:has(> .sp-wrap)");
+        const entry = await el.find(".entry-inner:has(> .sp-wrap)");
         const headsNode = entry.querySelectorAll(".sp-head");
 
         const titles = [...headsNode].filter(head => matcher.node(head, { text: /-(?:PSA|ASP|ETHEL|GRACE)$/m })).map(n => n.textContent.trim()).filter(Boolean);
@@ -2677,7 +2585,7 @@ domains.add("psarips.is", {
         for (const link of links) {
             if (!link.found) continue;
 
-            dom.watch(".sp-head", n => {
+            el.watch(".sp-head", n => {
                 const downloadIcon = n.nextElementSibling?.querySelector(".fa-download");
                 const body = downloadIcon?.closest(".sp-body");
                 const nodeLinks = link.links.map(l => `<a href="${l}">${l}</a>`).join("<br>");
@@ -2689,7 +2597,7 @@ domains.add("psarips.is", {
 
 domains.add("get-to.link", {
     async cache() {
-        const { titleNode, pNode } = await dom.finds({
+        const { titleNode, pNode } = await el.find({
             titleNode: "#content-box center h2",
             pNode: "#content-box p:has(a[href][target='_blank'])",
         });
@@ -2716,15 +2624,15 @@ domains.add("get-to.link", {
             fire(thumb, "mouseup", x, y);
         };
 
-        const rail = await dom.find("#sg-track");
+        const rail = await el.find("#sg-track");
         const thumb = rail.querySelector("#sg-thumb");
         drag(thumb, rail);
 
-        dom.watch("#sg-code-a", async (node) => {
+        el.watch("#sg-code-a", async (node) => {
             storage.global().set("no-bots-allowed", node.textContent.trim());
             GM_openInTab("https://no-bots-allowed.org", { active: true, insert: true });
 
-            const { input, button } = await dom.finds({
+            const { input, button } = await el.find({
                 input: "input.sg-input",
                 button: "button.sg-btn",
             });
@@ -2742,7 +2650,7 @@ domains.add("no-bots-allowed.org", {
     continue() {
         const code = storage.global().get("no-bots-allowed");
 
-        dom.watch("input#nba-code", node => {
+        el.watch("input#nba-code", node => {
             if (!code) return { stop: true };
             node.value = code;
         });
@@ -2773,8 +2681,8 @@ domains.add("filesyard.com", generics.haste(), {
 
 domains.add("www.keeplinks.org", {
     async continue() {
-        el.handle("form#frmprotect:not([action])", node => node.submit());
-        el.handle(`form#frmprotect[action]${captcha.turnstile()}`, node => node.submit());
+        el.watch("form#frmprotect:not([action])", node => node.submit());
+        el.watch(`form#frmprotect[action]${captcha.turnstile()}`, node => node.submit());
 
         const key = `flag[${location.pathname.split("/").pop()}]`;
         const cookie = await cookieStore.get(key);
@@ -2811,13 +2719,13 @@ domains.add(["pixq.online", "xdue.online"], {
         el.click(".btn-primary:not([disabled])");
         el.click("#wait-cta button[type='button']", { wait: 1000 });
 
-        dom.find("#wait-cta p.font-bold").then(async node => {
+        el.find("#wait-cta p.font-bold").then(async node => {
             const match = /\d+\s*(?:[+\-*])\s*\d+/.exec(node.textContent);
             if (!match) return;
 
             // eslint-disable-next-line sonarjs/code-eval
             const result = new Function(`return (${match[0]})`)();
-            const input = await dom.find("form input.field");
+            const input = await el.find("form input.field");
             input.value = result;
 
             el.click("form button[type='submit']");
@@ -2878,7 +2786,7 @@ domains.add(["mtc1.thehiddenatlas.in", "mtc1.questain.com"], {
 
 domains.add("shortxlinks.com", {
     continue() {
-        el.handle("a.btn", async () => {
+        el.watch("a.btn", async () => {
             await safe.sleep(2000);
             location.reload();
         }, { match: { text: "Try Again" } });
@@ -2938,7 +2846,7 @@ domains.add(["echo.cararabic.com", "prime.poetryinurdu.pk", "esladvice.com", "no
             if (/^(?:mustClickAd|viewTask)\d+$/.test(key)) sessionStorage.removeItem(key);
         }
 
-        el.others("#click, #redirect-link, [class^='btn-'], #captcha-container, #switchCaptcha, [src*='/recaptcha/'], .text-ad, .sflink-verify-box, .sflink-timer-box, #sf-go-btn2, #sf-grp-t form");
+        el.hide("#click, #redirect-link, [class^='btn-'], #captcha-container, #switchCaptcha, [src*='/recaptcha/'], .text-ad, .sflink-verify-box, .sflink-timer-box, #sf-go-btn2, #sf-grp-t form", { others: true });
     },
 });
 
@@ -2952,7 +2860,7 @@ domains.add("shortlink.click", {
 
 domains.add("imagec.at", {
     continue() {
-        el.click("#slg-continue:not([disabled])", { count: 20 });
+        el.click("#slg-continue:not([disabled])", { limit: 20 });
     },
 });
 
@@ -2962,7 +2870,7 @@ domains.add("down.mdiaload.com", generics.antiAdbCore, {
         el.click("input[name='method_free'][type='submit']");
         el.scroll(".download-option-btn");
 
-        dom.find("#countdown", { match: { text: /[\t\n]0[\t\n]+/ } }).then(() => [
+        el.find("#countdown", { match: { text: /[\t\n]0[\t\n]+/ } }).then(() => [
             el.click(captcha.turnstile(".download-option-btn button")),
         ]);
 
@@ -2986,7 +2894,7 @@ domains.add("linkjust.com", {
 
 domains.add("primepropertynow.com", {
     cache() {
-        dom.watch("[id*='final-link-wrapper'][href]", node => {
+        el.watch("[id*='final-link-wrapper'][href]", node => {
             const search = new URLSearchParams(node.search);
             const article = search.get("GetArticle");
             if (!article) return;
@@ -3081,7 +2989,7 @@ domains.add(["www.filecrypt.cc", "filecrypt.cc"], {
     async patcher() {
         el.hide("html > :not(body), body > :is(iframe, div, img):not(#page)");
 
-        dom.find("form[onsubmit*='CNLPOP']").then(async form => {
+        el.find("form[onsubmit*='CNLPOP']").then(async form => {
             const match = /'([^']{32})'.+?'([^']{35,})'/.exec(form.getAttribute("onsubmit"));
             if (!match) return;
 
@@ -3099,7 +3007,7 @@ domains.add(["www.filecrypt.cc", "filecrypt.cc"], {
             const plain = new TextDecoder().decode(decryptedBuffer);
             const clean = plain.split(/[\r\n]+/).map(url => url.replaceAll("\u{0}", "").trim());
 
-            const table = await dom.find("table:has(tr a.download[href])");
+            const table = await el.find("table:has(tr a.download[href])");
             const trs = table.querySelectorAll("tr:has(a.download[href])");
             for (const tr of trs) {
                 const hostname = tr.querySelector(".external_link[href]")?.hostname;
@@ -3188,7 +3096,7 @@ domains.add("filestore.me", {
     continue() {
         el.click("#method_free[value='Free Download']");
 
-        dom.find("td input.captcha_code").then(async node => {
+        el.find("td input.captcha_code").then(async node => {
             const tdParent = node.closest("td");
             if (!tdParent) return;
 
