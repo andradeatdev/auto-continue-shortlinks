@@ -1,8 +1,8 @@
 # Problemas do intercelestial.com
 
-[English](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/docs/INTERCELESTIAL_ISSUES.md) · **Português (BR)**
+[English](INTERCELESTIAL_ISSUES.md) · **Português (BR)**
 
-Problemas e correções específicos do intercelestial.com. Para outros problemas, veja o [TROUBLESHOOTING.pt-BR.md](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/docs/TROUBLESHOOTING.pt-BR.md).
+Problemas e correções para o intercelestial.com. Para outros casos, veja [TROUBLESHOOTING.pt-BR.md](TROUBLESHOOTING.pt-BR.md).
 
 ## Índice
 
@@ -19,7 +19,7 @@ Problemas e correções específicos do intercelestial.com. Para outros problema
 
 ![Intercelestial — pular a página "Tap Continue to go on"](https://github.com/user-attachments/assets/99f00c4c-ea91-47ca-8ca2-f1f033ee3ec5)
 
-A página aparece quando o servidor não recebe o cabeçalho `Sec-Fetch-User: ?1`. O navegador envia esse cabeçalho depois de uma interação real, ou quando uma extensão o define.
+Essa página aparece quando o servidor não recebe o cabeçalho `Sec-Fetch-User: ?1`. O navegador só envia esse valor após uma interação real, a menos que uma extensão o adicione.
 
 ### 1. Instalar uma extensão de injeção de cabeçalhos
 
@@ -41,19 +41,19 @@ A página aparece quando o servidor não recebe o cabeçalho `Sec-Fetch-User: ?1
 ### 2. Adicionar a regra
 
 - Domínio: `intercelestial.com`
-- Modificar os cabeçalhos de **requisição** (request), ação **set**:
-  - `Sec-Fetch-User: ?1` — o único estritamente necessário.
-  - Os outros três são opcionais: `Sec-Fetch-Mode: navigate`, `Sec-Fetch-Dest: document` e `Sec-Fetch-Site: same-origin`. Seu navegador já os envia em envios normais; defini-los só faz a regra funcionar independente de como o formulário é enviado.
+- Cabeçalhos de **requisição** (request), ação **set**:
+  - `Sec-Fetch-User: ?1`: o único obrigatório.
+  - Os outros três são opcionais: `Sec-Fetch-Mode: navigate`, `Sec-Fetch-Dest: document` e `Sec-Fetch-Site: same-origin`. O navegador já manda esses cabeçalhos no fluxo normal; incluí-los garante que a regra funcione qualquer que seja a forma de envio do formulário.
 
 > [!WARNING]
-> **Mantenha a regra restrita ao `intercelestial.com`. Nunca a torne global.**
-> O `Sec-Fetch-User: ?1` afirma que uma pessoa iniciou a navegação. Defini-lo em todos os sites informa algo falso e pode quebrar sites que usam esses cabeçalhos nas próprias verificações.
+> **Restrinja a regra ao `intercelestial.com`. Nunca use como regra global.**
+> O cabeçalho `Sec-Fetch-User: ?1` indica que uma pessoa iniciou a navegação. Ativá-lo em todos os sites engana essa checagem e pode quebrar páginas que dependem desses cabeçalhos.
 
 ### 3. Verificar
 
-- **Sem injeção (padrão):** o fluxo cai na página "Tap Continue to go on" e um toque real conclui. Isso é normal; não há nada para corrigir.
+- **Sem a regra (padrão):** você cai na página "Tap Continue to go on" e um toque resolve. É o comportamento normal, sem nada para corrigir.
 - **Com a extensão:** o fluxo vai direto ao destino. Sem página de toque, sem clique extra.
-- Nos dois casos, "Please turn off the auto-click script" significa que a requisição chegou ao servidor sem o `?1` **e** com campos de comportamento que não parecem humanos.
+- Nos dois casos, "Please turn off the auto-click script" quer dizer que a requisição chegou sem o `?1` **e** com campos de comportamento fora do padrão humano.
 
 ## Waterfox: "Ad blocker or auto-click script detected"
 
@@ -63,9 +63,9 @@ O bloqueador integrado do Waterfox pode causar este erro:
 
 ### Por que acontece
 
-O site envia uma requisição-isca para verificar se um anúncio pode carregar. O script reenvia essa requisição quando uma extensão a bloqueia, para que o site veja uma página com anúncios habilitados.
+O site dispara uma requisição-isca para testar se os anúncios carregam. Quando uma extensão bloqueia esse pedido, o script o reenvia para que o site veja os anúncios ativos.
 
-O Waterfox também filtra requisições de extensões e userscripts, não só as da página. Ele bloqueia a requisição reenviada também. O site nunca vê a resposta e mostra o erro de detecção, mesmo com este script instalado.
+O problema é que o Waterfox filtra não só a página, mas também extensões e userscripts. O reenvio acaba bloqueado igual. Sem resposta, o site acusa detecção mesmo com o script instalado.
 
 ### Correção: permitir apenas as requisições-isca do site
 
@@ -77,7 +77,7 @@ Adicione este filtro de exceção ao bloqueador integrado do Waterfox:
 
 O que cada parte faz:
 
-- `@@` transforma a regra em permissão.
+- `@@` libera em vez de bloquear.
 - `||intercelestial.com^` restringe ao domínio.
 - `$1p` limita a requisições de primeira parte.
 - `xhr` limita a XHR/`fetch`.
@@ -89,4 +89,4 @@ Os anúncios continuam bloqueados. Só a sonda do site passa.
 Abra o mesmo shortlink em outro navegador (Firefox, Brave etc.) com o mesmo gerenciador de userscripts:
 
 - **Aparece lá também:** o site mudou a detecção. Abra uma issue com a URL do shortlink e a mensagem exata.
-- **Só no Waterfox:** o bloqueador integrado está filtrando as requisições. Use o filtro acima ou desative o bloqueador para `intercelestial.com` e recarregue.
+- **Só no Waterfox:** o bloqueador integrado está barrando o reenvio. Use o filtro acima ou desative o bloqueador para `intercelestial.com` e recarregue.
