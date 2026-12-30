@@ -1458,11 +1458,11 @@ const commands = {
         if (this.rendered) return;
         this.rendered = true;
 
-        for (const cmd of config.menu()) this.registerToggle(cmd);
+        for (const cmd of config.menu()) this.register(cmd);
         for (const cmd of this.actions) GM_registerMenuCommand(`▶  ${cmd.name}`, () => cmd.action());
     },
 
-    registerToggle(cmd) {
+    register(cmd) {
         GM_registerMenuCommand(`[${cmd.value ? "✔" : "✖"}] Use ${cmd.label} - all domains`, () => this.toggle(cmd.key));
 
         for (const child of cmd.children) {
