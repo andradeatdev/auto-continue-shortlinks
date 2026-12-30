@@ -1192,15 +1192,20 @@ const captcha = {
     },
 
     recaptcha(selector = "") {
-        const poll = (node) => {
-            if (node.value === "") return setTimeout(() => poll(node), 500);
-            node.dataset.recaptchaSolved = "";
-        };
+        const state = ctx.of("recaptcha", { started: false });
 
-        el.watch("#g-recaptcha-response", (node) => {
-            setTimeout(() => poll(node), 500);
-            return { stop: true };
-        });
+        if (!state.started) {
+            state.started = true;
+            const poll = (node) => {
+                if (node.value === "") return setTimeout(() => poll(node), 500);
+                node.dataset.recaptchaSolved = "";
+            };
+
+            el.watch("#g-recaptcha-response", (node) => {
+                setTimeout(() => poll(node), 500);
+                return { stop: true };
+            });
+        }
 
         return `:has(#g-recaptcha-response[data-recaptcha-solved]) ${selector}`;
     },
