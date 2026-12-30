@@ -1415,26 +1415,15 @@ const bypass = {
 const commands = {
     rendered: false,
 
-    get cmds() {
-        const toggle = (key) => ({
-            name: `Use ${key.slice(3).toLowerCase()} - all domains`,
-            value: storage.get(key, true),
-            cmds: {
-                [key]: { name: "This domain", value: storage.local().get(key, true) },
-            },
-        });
-
-        return {
-            useCache: toggle("useCache"),
-            useContinue: toggle("useContinue"),
-            usePatcher: toggle("usePatcher"),
-            supportHost: {
+    get actions() {
+        return [
+            {
                 name: "Support a new shortlink/host",
                 action() {
                     GM_openInTab("https://github.com/andradeatdev/auto-continue-shortlinks/discussions/10");
                 },
             },
-            reportUrl: {
+            {
                 name: "Report URL issue",
                 action() {
                     const { script, scriptHandler, platform = {}, userAgentData = {} } = GM_info;
@@ -1456,66 +1445,45 @@ const commands = {
                     GM_openInTab(`https://github.com/andradeatdev/auto-continue-shortlinks/issues/new?${params}`);
                 },
             },
-            version: {
+            {
                 name: `Version ${GM_info.script.version}`,
                 action() {
                     GM_openInTab("https://github.com/andradeatdev/auto-continue-shortlinks/");
                 },
             },
-        };
+        ];
     },
 
     run() {
         if (this.rendered) return;
         this.rendered = true;
 
-        for (const [name, cmd] of Object.entries(this.cmds)) {
-            if (cmd.when && !cmd.when()) continue;
-            this.register(name, cmd);
+        for (const cmd of config.menu()) this.registerToggle(cmd);
+        for (const cmd of this.actions) GM_registerMenuCommand(`▶  ${cmd.name}`, () => cmd.action());
+    },
+
+    registerToggle(cmd) {
+        GM_registerMenuCommand(`[${cmd.value ? "✔" : "✖"}] Use ${cmd.label} - all domains`, () => this.toggle(cmd.key));
+
+        for (const child of cmd.children) {
+            const childIcon = child.value ? "✔" : "✖";
+            const icon = cmd.value ? childIcon : "–";
+            GM_registerMenuCommand(`\u{2003}└ [${icon}] ${child.name} (${cmd.label})`, () => this.toggle(child.key, { local: child.local }));
         }
     },
 
-    register(name, cmd) {
-        if (cmd.action) {
-            GM_registerMenuCommand(`▶  ${cmd.name}`, () => cmd.action?.());
-            return;
-        }
-
-        GM_registerMenuCommand(`[${cmd.value ? "✔" : "✖"}] ${cmd.name}`, () => this.toggle(name, cmd));
-
-        if (!cmd.cmds) return;
-
-        for (const [n, c] of Object.entries(cmd.cmds)) {
-            const isLocalEnabled = c.value;
-            const domainIcon = isLocalEnabled ? "✔" : "✖";
-            const icon = cmd.value ? domainIcon : "–";
-            GM_registerMenuCommand(`\u{2003}└ [${icon}] ${c.name} (${name.replace("use", "").toLowerCase()})`, () => this.toggle(n, c, { local: true }));
-        }
-    },
-
-    toggle(name, input, spec = {}) {
-        const { local = false } = spec;
-
-        if (local) {
-            const value = storage.local().get(name, input.value);
-            storage.local().set(name, !value);
-        } else {
-            const value = storage.get(name, input.value);
-            storage.set(name, !value);
-        }
-
+    toggle(key, spec = {}) {
+        config.toggle(key, spec);
         location.reload();
     },
 };
 
 const domains = {
-    STAGES: ["cache", "patcher", "continue"],
-
     run(stage, enabled, handler) {
         const fn = handler[stage];
         if (!fn || !enabled) return;
 
-        safe.run(() => fn.call(handler), { onError: error => console.error(`[${stage}]`, error) });
+        return fn.call(handler);
     },
 
     add(hosts, ...parts) {
@@ -1530,19 +1498,20 @@ const domains = {
         const isShortlink = config.cache && bypass.remember(handler.shortlink);
 
         handler.cache ??= () => {
-            if (isShortlink) bypass.listener(href, handler.gate);
+            if (isShortlink) safe.run(() => bypass.listener(href, handler.gate), { onError: error => console.error("[cache]", error) });
         };
 
         commands.run();
+        const isHost = handler.group === "hosts";
         this.run("cache", config.cache, handler);
         this.run("patcher", config.patcher, handler);
-        this.run("continue", config.continue, handler);
+        this.run("continue", config.enabled("useContinue", { isHost }), handler);
     },
 
     compose(...parts) {
         const merged = Object.assign({}, ...parts);
 
-        for (const stage of this.STAGES) {
+        for (const stage of config.stages) {
             const fns = parts.map(part => part[stage]).filter(Boolean);
             if (fns.length === 0) continue;
 
