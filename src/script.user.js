@@ -281,10 +281,40 @@ const storage = {
 };
 
 const config = {
-    enabled(name) {
-        const global = storage.get(name, true);
-        const local = storage.local().get(name, true);
-        return global && local;
+    stages: ["cache", "patcher", "continue"],
+
+    read(key, { local = false } = {}) {
+        return local ? storage.local().get(key, true) : storage.get(key, true);
+    },
+
+    enabled(key, { isHost = false } = {}) {
+        if (!config.read(key) || !config.read(key, { local: true })) return false;
+        if (key === "useContinue" && isHost) return config.read("useContinueHosts");
+        return true;
+    },
+
+    toggle(key, { local = false } = {}) {
+        const next = !config.read(key, { local });
+        if (local) storage.local().set(key, next);
+        else storage.set(key, next);
+        return next;
+    },
+
+    menu() {
+        const sub = (key, name, local) => ({ key, name, local, value: config.read(key, { local }) });
+        return [
+            { key: "useCache", label: "cache", value: config.read("useCache"), children: [sub("useCache", "This domain", true)] },
+            {
+                key: "useContinue",
+                label: "continue",
+                value: config.read("useContinue"),
+                children: [
+                    sub("useContinue", "This domain", true),
+                    sub("useContinueHosts", "Hosts domains", false),
+                ],
+            },
+            { key: "usePatcher", label: "patcher", value: config.read("usePatcher"), children: [sub("usePatcher", "This domain", true)] },
+        ];
     },
 
     get cache() {
