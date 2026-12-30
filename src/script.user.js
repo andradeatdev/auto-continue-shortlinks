@@ -2117,7 +2117,7 @@ domains.add("toolskitpro.net", {
     },
 });
 
-domains.add(["lnbz.la", "lnbzi.com"], generics.adb, generics.link, {
+domains.add(["lnbz.la", "lnbzi.com"], generics.adb, generics.pahe, generics.link, {
     shortlink: bypass.slug,
     gate: bypass.gate,
     continue() {
