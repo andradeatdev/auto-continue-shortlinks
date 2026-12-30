@@ -26,6 +26,7 @@
         "http-server": "^14.1.1",
         "lefthook": "^2.3.3",
         "rollup": "^4.28.0",
+        "wakaru": "1.20.0",
       },
       "peerDependencies": {
         "typescript": "^5.9.3",
@@ -208,6 +209,18 @@
     "@typescript-eslint/visitor-keys": ["@typescript-eslint/visitor-keys@8.72.1", "", { "dependencies": { "@typescript-eslint/types": "8.72.1", "eslint-visitor-keys": "^5.0.0" } }, "sha512-SB8xqipSzZHUePCCLNeYxqnxq83X61/qzNhjQGbTfjxGZIeOEP7tBgWYX05Tcd6CgE02WdTJnh5b8kMZJ/+bnQ=="],
 
     "@violentmonkey/types": ["@violentmonkey/types@0.3.4", "", { "dependencies": { "user-agent-data-types": "^0.4.2" } }, "sha512-4i8/8X4Dk/py+RWTdfJbQcQGOx7COossGrw3uhrNegqwuAtC6pBXpJMKcdkPxxJklxmnWPaX4kvB5hypZfhY4g=="],
+
+    "@wakaru/cli": ["@wakaru/cli@1.20.0", "", { "optionalDependencies": { "@wakaru/cli-darwin-arm64": "1.20.0", "@wakaru/cli-linux-arm64": "1.20.0", "@wakaru/cli-linux-x64": "1.20.0", "@wakaru/cli-win32-arm64": "1.20.0", "@wakaru/cli-win32-x64": "1.20.0" }, "bin": { "wakaru": "bin/wakaru" } }, "sha512-phe0qArZVtx1HDNBSmhA6LsLsRGnq5KlPn0oiELZ4DhK2jKLr0XghYzl/jdMxX6ShRdh5Z/ramZeMTyDDvDqlQ=="],
+
+    "@wakaru/cli-darwin-arm64": ["@wakaru/cli-darwin-arm64@1.20.0", "", { "os": "darwin", "cpu": "arm64" }, "sha512-fNmggfUBm92A2GC0YIcRRFa8QI75Zpq8/hwyyGtjgkv9bNmM+FJtwDemVWzZwRyrhWNdfxIxhHMH2I50YCIUqQ=="],
+
+    "@wakaru/cli-linux-arm64": ["@wakaru/cli-linux-arm64@1.20.0", "", { "os": "linux", "cpu": "arm64" }, "sha512-2/kfpUc1UEOH+3fGNXTxy4IpOUC6wKVuumpjzOR9BgkzronEDgurZx3FJRJgZCqqlVclrzaVIKZvse5itqUcHw=="],
+
+    "@wakaru/cli-linux-x64": ["@wakaru/cli-linux-x64@1.20.0", "", { "os": "linux", "cpu": "x64" }, "sha512-+rVD6JAE1EAaH6BEa+bkADpI2FOYB4HQToPy52SfKTKDAV+Oz1TPxYUtOCW+DO61doqTFvfExY/tOKINBruoSQ=="],
+
+    "@wakaru/cli-win32-arm64": ["@wakaru/cli-win32-arm64@1.20.0", "", { "os": "win32", "cpu": "arm64" }, "sha512-zHyrucnhch24DEJ5ijSbo8nkK6DrXpaWrhe/0IcReWti6MWd761cIIawu0IFRd6ZayGGyEbziqFTRg6TWdstBw=="],
+
+    "@wakaru/cli-win32-x64": ["@wakaru/cli-win32-x64@1.20.0", "", { "os": "win32", "cpu": "x64" }, "sha512-9rbtRjMCx/VWFkbqNH+n81QDn5E5Gf1tXzFBbR2UxuZK6kyMxOjOWgHRdXPGdxPi4eFeINq+UwjbyYfsDgfNEQ=="],
 
     "acorn": ["acorn@8.19.2", "", { "bin": { "acorn": "bin/acorn" } }, "sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA=="],
 
@@ -620,6 +633,8 @@
     "user-agent-data-types": ["user-agent-data-types@0.4.3", "", {}, "sha512-Dn3fjwVgeM363mx1sEgOpOp9NNqHBj6Gn68dFbV1WoTr3s05CijKdxfH6A3Q5uzXnYNB6vdAfs/1HWFpObc7EQ=="],
 
     "util-deprecate": ["util-deprecate@1.0.2", "", {}, "sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw=="],
+
+    "wakaru": ["wakaru@1.20.0", "", { "dependencies": { "@wakaru/cli": "1.20.0" }, "bin": { "wakaru": "bin/wakaru" } }, "sha512-zA4yxxlcW+EKg66UZpTF/H35eaKZS4m5xJfUfRhWHoBGhvQK+oAu+erJIPugzjkLo7nF2rtsMEfGKMpaj3GcMA=="],
 
     "web-worker": ["web-worker@1.5.0", "", {}, "sha512-RiMReJrTAiA+mBjGONMnjVDP2u3p9R1vkcGz6gDIrOMT3oGuYwX2WRMYI9ipkphSuE5XKEhydbhNEJh4NY9mlw=="],
 
