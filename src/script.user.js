@@ -625,18 +625,18 @@ const proxy = {
 };
 
 const events = {
-    MOUSE: new Set(["click", "dblclick", "auxclick", "contextmenu"]),
+    mouse: new Set(["click", "dblclick", "auxclick", "contextmenu"]),
 
-    classOf(name) {
+    type(name) {
         if (name.startsWith("pointer")) return win.PointerEvent;
         if (name === "beforeinput") return win.InputEvent;
         if (name.startsWith("key")) return win.KeyboardEvent;
-        if (name.startsWith("mouse") || this.MOUSE.has(name)) return win.MouseEvent;
+        if (name.startsWith("mouse") || this.mouse.has(name)) return win.MouseEvent;
         return win.Event;
     },
 
     make(name, init) {
-        const EventClass = this.classOf(name);
+        const EventClass = this.type(name);
         return new EventClass(name, init);
     },
 };
