@@ -6,7 +6,7 @@ import { parseSync, traverse } from "@babel/core";
 const SRC_PATH = "src/script.user.js";
 const DIST_PATH = "dist/script.user.js";
 const MATCH_PREFIX = "// @match              https://";
-const BUILD_ONLY_PROPS = new Set(["group", "match"]);
+const BUILD_ONLY_PROPS = new Set(["match"]);
 
 const watchMode = process.argv.includes("--watch");
 const checkMode = process.argv.includes("--check");
@@ -101,11 +101,15 @@ function scanObjectMeta(objNode, body, spans) {
 
     for (const prop of objNode.properties) {
         const name = getPropName(prop);
-        if (!BUILD_ONLY_PROPS.has(name)) continue;
 
         if (name === "group" && prop.value.type === "StringLiteral") {
             group = prop.value.value;
-        } else if (name === "match" && prop.value.type === "StringLiteral") {
+            continue;
+        }
+
+        if (!BUILD_ONLY_PROPS.has(name)) continue;
+
+        if (name === "match" && prop.value.type === "StringLiteral") {
             matchSuffix = prop.value.value;
         }
 
