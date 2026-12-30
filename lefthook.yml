@@ -1,0 +1,15 @@
+pre-commit:
+  parallel: false
+  commands:
+    eslint:
+      glob: "*.{js,mjs,cjs}"
+      exclude: "dist/script.user.js"
+      run: npx eslint {staged_files}
+    build:
+      glob: "{src/script.user.js,scripts/build.mjs}"
+      run: node scripts/build.mjs
+
+pre-push:
+  commands:
+    docs-hosts:
+      run: node scripts/update-hosts-docs.mjs --check

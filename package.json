@@ -14,10 +14,14 @@
   },
   "license": "GPL-3.0",
   "scripts": {
-    "dev": "concurrently -k \"rollup -c -w\" \"http-server dist -c5 dist\"",
-    "build": "rollup -c",
-    "build:watch": "rollup -c -w",
-    "serve": "http-server dist -c5 -p 8080"
+    "dev": "concurrently -k \"node scripts/build.mjs --watch\" \"http-server dist -c5 -p 8080\"",
+    "build": "node scripts/build.mjs",
+    "build:watch": "node scripts/build.mjs --watch",
+    "build:check": "node scripts/build.mjs --check",
+    "serve": "http-server dist -c5 -p 8080",
+    "docs:hosts": "node scripts/update-hosts-docs.mjs",
+    "docs:hosts:check": "node scripts/update-hosts-docs.mjs --check",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@babel/core": "^8.0.1",
@@ -31,6 +35,7 @@
     "eslint-plugin-jsdoc": "^65.4.3",
     "globals": "^17.11.0",
     "http-server": "^14.1.1",
+    "lefthook": "^2.3.3",
     "rollup": "^4.28.0"
   },
   "peerDependencies": {
