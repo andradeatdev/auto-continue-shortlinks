@@ -389,19 +389,19 @@ const net = {
 // ===== L1 — engine: observer, proxy, events, hook, shadow, frame =====
 
 const observer = {
-    OPTIONS: { childList: true, subtree: true, attributes: true, characterData: true },
+    options: { childList: true, subtree: true, attributes: true, characterData: true },
     callbacks: new Set(),
-    observer: new MutationObserver((mutations) => { for (const callback of observer.callbacks) safe.run(() => callback(mutations)); }),
+    instance: new MutationObserver((mutations) => { for (const callback of observer.callbacks) safe.run(() => callback(mutations)); }),
     running: false,
     pending: new Set(),
     attached: new WeakSet(),
 
-    observe() {
+    start() {
         if (this.running) return;
         this.running = true;
-        this.observer.observe(document.documentElement, this.OPTIONS);
+        this.instance.observe(document.documentElement, this.options);
 
-        for (const root of this.pending) this.observer.observe(root, this.OPTIONS);
+        for (const root of this.pending) this.instance.observe(root, this.options);
         this.pending.clear();
     },
 
@@ -414,11 +414,11 @@ const observer = {
             return;
         }
 
-        this.observer.observe(root, this.OPTIONS);
+        this.instance.observe(root, this.options);
     },
 
-    change(callback) {
-        this.observe();
+    watch(callback) {
+        this.start();
         this.callbacks.add(callback);
         return handle.make({ stop: () => this.callbacks.delete(callback) });
     },
@@ -1083,7 +1083,7 @@ const el = {
             if (isDirty) { isDirty = false; run(); }
         };
 
-        const changes = observer.change(run);
+        const changes = observer.watch(run);
 
         const watcher = handle.make({
             stop: () => {
