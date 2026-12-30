@@ -96,6 +96,7 @@
 | modsfire.com | ✅ | — |
 | mortgageln.com | ✅ | — |
 | mtc1.evloadercarrompool.com | ✅ | — |
+| mtc1.gujaratsetu.com | ✅ | — |
 | mtc1.higgsdominorpapk.com | ✅ | — |
 | mtc1.jobyojna.com | ✅ | — |
 | mtc1.questain.com | — | — |
