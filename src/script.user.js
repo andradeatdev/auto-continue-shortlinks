@@ -6,178 +6,9 @@
 // @author             hdyzen
 //
 // From: Shortlinks
-// @match              https://tpi.li/*
-// @match              https://oii.la/*
-// @match              https://srnky.com/*
-// @match              https://clksz.com/*
-// @match              https://aii.sh/*
 //
-// @match              https://financeehelp.com/*
-// @match              https://cloudhostt.com/*
-// @match              https://mortgageln.com/*
-// @match              https://linegee.net/*
-// @match              https://financeguidz.com/*
-// @match              https://techbixby.com/*
-// @match              https://loanbixby.com/*
-//
-// @match              https://intercelestial.com/*
-// @match              https://pahe.plus/*
-// @match              https://pahe.ink/*
-//
-// @match              https://ouo.io/*
-// @match              https://ouo.press/*
-//
-// @match              https://aradmag.online/*
-// @match              https://cloud.unblockedgames.world/*
-// @match              https://fc-lc.xyz/*
-// @match              https://jobzhub.store/*
-// @match              https://oii.io/*
-// @match              https://aknewz.xyz/*
-// @match              https://toolskitpro.net/*
-// @match              https://uiil.ink/*
-// @match              https://coinclix.co/*
-// @match              https://geekgrove.net/*
-// @match              https://www.google.com/url?*
-// @match              https://toolkit.inshorturl.com/*
-// @match              https://mahitimanch.in/*
-// @match              https://inshorturl.in/*
-// @match              https://blog.adlink.click/*
-// @match              https://bit.ly/*
-// @match              https://adfoc.us/*
-// @match              https://speedy-links.com/*
-// @match              https://nerventualken.com/captcha?urid=*
-// @match              https://linkvertise.com/*
-// @match              https://app.khaddavi.net/*
-// @match              https://sfl.gl/*
-// @match              https://link4m.net/*
-// @match              https://f95zone.to/*
-// @match              https://online-fix.me/*
-// @match              https://link.snipcash.com/*
-// @match              https://fdsite.lat/*
-// @match              https://topshare.in/*
-// @match              https://psarips.is/*
-// @match              https://get-to.link/*
-// @match              https://no-bots-allowed.org/*
-// @match              https://fileroy.com/*
-// @match              https://en.thenaukriadda.in/*
-// @match              https://filesyard.com/*
-// @match              https://www.keeplinks.org/*
-// @match              https://flycutlink.com/*
-// @match              https://pixq.online/*
-// @match              https://xdue.online/*
-// @match              https://www.sub2get.com/*
-// @match              https://www.uploadedpremiumlink.net/*
-// @match              https://get4all.org/*
-// @match              https://4us.indevs.in/*
-// 
-// @match              https://mtc1.thehiddenatlas.in/*
-// @match              https://mtc1.questain.com/*
-// 
-// @match              https://shortxlinks.com/*
-// @match              https://mtc1.higgsdominorpapk.com/*
-// @match              https://mtc1.jobyojna.com/*
-// @match              https://mtc1.evloadercarrompool.com/* 
-// @match              https://mtc1.uptestbook.in/* 
-// 
-// @match              https://echo.cararabic.com/*
-// @match              https://prime.poetryinurdu.pk/*
-// @match              https://esladvice.com/*
-// @match              https://noble.resultlogin.com.bd/*
-// @match              https://noble.ogrenciyardim.net/*
-// @match              https://biosjourney.com/*
-// @match              https://echo.infotipsnet.com/*
-// 
-// @match              https://shortlink.click/*
-// @match              https://imagec.at/*
-// 
-// @match              https://linkjust.com/*
-// @match              https://primepropertynow.com/*
-// 
-// @match              https://blog.linksflys.com/*
-// @match              https://jobs.jobsady.com/*
-// 
-// @match              https://shrinkme.click/*
-// @match              https://shrinki.cc/*
-// @match              https://themezon.net/*
-// @match              https://themepluginblog.com/*
-// 
-// @match              https://alpharede.com/*
-// @match              https://forumdinheiro.com/*
-// @match              https://guis2.com/*
-// @match              https://horoscopeonday.com/*
-// 
-// @match              https://en.mrproblogger.com/*
-// @match              https://horrorpay.online/*
-// @match              https://icutlink.com/*
-// 
-// @match              https://astrorede.com/*
-// @match              https://app.lovemodz.space/*
-// 
-// @match              https://premium.hairmova.com/*
-// @match              https://product.hairmova.com/*
-// @match              https://business.hairmova.com/*
-// 
-// @match              https://gplinks.co/*
-// @match              https://skrresults.com/*
-// 
-// @match              https://boost.ink/*
-// @match              https://bst.gg/*
-// @match              https://rekonise.com/*
-// 
-// @match              https://exeygo.com/*
-// @match              https://cuttty.com/*
-// 
-// @match              https://lnbz.la/*
-// @match              https://lnbzi.com/*
-// @match              https://avnsgames.com/*
-// 
-// @match              https://invest.datapendidikan.com/*
-// @match              https://crm.urlwebsite.com/*
-// @match              https://go.fakta.id/*
-// @match              https://safelinkearn.com/*
-// @match              https://www.mirrored.to/*
-// 
-// @match              https://xut.io/*
-// @match              https://textfrog.com/*
-// @match              https://eduify.app/*
-// @match              https://gamescrate.app/*
-// 
 // From: Hosts
-// @match              https://www.filecrypt.cc/*
-// @match              https://filecrypt.cc/*
-// @match              https://usersdrive.com/*
-// @match              https://nitroflare.com/*
-// @match              https://megaup.net/*
-// @match              https://download.megaup.net/*
-// @match              https://ddownload.com/*
-// @match              https://fileserve.com/*
-// @match              https://katfile.co/*
-// @match              https://vexfile.com/*
-// @match              https://filespayouts.com/*
-// @match              https://modsfire.com/*
-// @match              https://www.file-upload.org/*
-// @match              https://upfilesgo.com/*
-// @match              https://upfiles.com/*
-// @match              https://safefileku.com/*
-// @match              https://uploadrar.com/*
-// @match              https://uploady.io/*
-// @match              https://apkadmin.com/*
-// @match              https://www.up-4ever.net/*
-// @match              https://up-4ever.net/*
-// @match              https://zdrive.to/*
-// @match              https://cloudfam.io/*
-// @match              https://www.nexusmods.com/*
-// @match              https://rapidgator.net/*
-// @match              https://down.mdiaload.com/*
-// @match              https://fuckingfast.co/*
-// @match              https://anon.to/*
-// @match              https://devuploads.com/*
-// @match              https://datavaults.co/*
-// @match              https://filestore.me/*
-// @match              https://datanodes.to/*
-// @match              https://filekeeper.net/*
-// @match              https://dailyuploads.net/*
-// 
+//
 // From: Captchas pages
 // @exclude-match      https://challenges.cloudflare.com/*
 // @exclude-match      https://newassets.hcaptcha.com/*
@@ -2279,12 +2110,14 @@ domains.add("intercelestial.com", generics.antiAdbCore, generics.pahe, {
 });
 
 domains.add("vexfile.com", {
+    group: "hosts",
     continue() {
         el.follow(".generate-link[href]:not(.blocked)");
     },
 });
 
 domains.add("filespayouts.com", generics.haste({ text: "tick" }), {
+    group: "hosts",
     continue() {
         el.click("#method_free");
         el.click(captcha.turnstile("#downloadbtn"));
@@ -2292,10 +2125,12 @@ domains.add("filespayouts.com", generics.haste({ text: "tick" }), {
 });
 
 domains.add("modsfire.com", generics.haste(), {
+    group: "hosts",
     continue() { el.click(".download-button"); },
 });
 
 domains.add("www.file-upload.org", {
+    group: "hosts",
     continue() {
         el.click("button[name='method_free']");
         el.click(captcha.hcaptcha("#downloadbtn:not([disabled])"));
@@ -2303,6 +2138,7 @@ domains.add("www.file-upload.org", {
 });
 
 domains.add(["upfilesgo.com", "upfiles.com"], {
+    group: "hosts",
     continue() {
         el.handle("form#free-download-form", node => node.submit());
         el.handle(`form#file-captcha${captcha.turnstile()}`, node => node.submit());
@@ -2318,12 +2154,14 @@ domains.add(["upfilesgo.com", "upfiles.com"], {
 });
 
 domains.add("safefileku.com", generics.haste(), {
+    group: "hosts",
     continue() {
         el.click(captcha.turnstile("button[type='submit']"));
     },
 });
 
 domains.add("uploadrar.com", {
+    group: "hosts",
     continue() {
         el.click("button[name='method_free']");
         el.click("#downloadbtn:not([disabled])");
@@ -2370,6 +2208,7 @@ domains.add("aradmag.online", generics.haste(), {
 });
 
 domains.add("uploady.io", {
+    group: "hosts",
     continue() {
         el.click("#free_dwn");
         el.click("#downloadbtn");
@@ -2377,12 +2216,14 @@ domains.add("uploady.io", {
 });
 
 domains.add("apkadmin.com", {
+    group: "hosts",
     continue() {
         el.click("#downloadbtn");
     },
 });
 
 domains.add(["www.up-4ever.net", "up-4ever.net"], {
+    group: "hosts",
     continue() {
         el.click(`button[name="method_free"]`);
         el.click("#downloadbtn.is-ready");
@@ -2453,6 +2294,7 @@ domains.add("avnsgames.com", {
 });
 
 domains.add("zdrive.to", {
+    group: "hosts",
     continue() {
         el.click("#freeBtn", { wait: 500 });
         el.click("#down_1Form button", { match: { visible: true } });
@@ -2462,6 +2304,7 @@ domains.add("zdrive.to", {
 });
 
 domains.add("cloudfam.io", {
+    group: "hosts",
     continue() {
         el.follow("#btn-clean-continue[href]");
         el.follow("#cf-btn-free[href]");
@@ -2539,6 +2382,7 @@ domains.add("geekgrove.net", {
 });
 
 domains.add("www.google.com", {
+    match: "/url?*",
     continue() {
         el.follow("a[href^='https://'], a[href^='/goto?url=']");
     },
@@ -2614,12 +2458,14 @@ domains.add("speedy-links.com", {
 });
 
 domains.add("nerventualken.com", {
+    match: "/captcha?urid=*",
     continue() {
         el.click(captcha.turnstile("#go"));
     },
 });
 
 domains.add("datanodes.to", {
+    group: "hosts",
     continue() {
         el.click("#method_free:not([disabled])");
         el.click("[data-dl-free]");
@@ -2627,12 +2473,14 @@ domains.add("datanodes.to", {
 });
 
 domains.add("fuckingfast.co", {
+    group: "hosts",
     continue() {
         el.click(".link-button", { wait: 500 });
     },
 });
 
 domains.add("filekeeper.net", {
+    group: "hosts",
     continue() {
         el.click("#download-button");
     },
@@ -2723,6 +2571,7 @@ domains.add("www.mirrored.to", {
 });
 
 domains.add("www.nexusmods.com", {
+    group: "hosts",
     continue() {
         el.click("mod-file-download >>> .nxm-button-secondary-filled-weak");
     },
@@ -2758,12 +2607,14 @@ domains.add("online-fix.me", generics.haste(), {
 });
 
 domains.add("anon.to", {
+    group: "hosts",
     continue() {
         el.follow("a#continue[href]");
     },
 });
 
 domains.add("devuploads.com", {
+    group: "hosts",
     continue() {
         el.click("[type='submit'][name='method_free']:not([disabled], [value*='Please wait'])", { wait: 1000, limit: 2 });
         el.click(".dl-actions button[type='submit']", { wait: 1000 });
@@ -2777,6 +2628,7 @@ domains.add("devuploads.com", {
 });
 
 domains.add("datavaults.co", {
+    group: "hosts",
     continue() {
         el.click("#original");
         el.click(captcha.recaptcha("#downloadbtn:not([disabled])"));
@@ -2806,6 +2658,7 @@ domains.add("topshare.in", {
 });
 
 domains.add("dailyuploads.net", generics.haste(), {
+    group: "hosts",
     continue() {
         el.click(".du-dl-opt.is-free");
         el.click("#downloadbtn:not([disabled])");
@@ -2936,6 +2789,7 @@ domains.add("www.keeplinks.org", {
 });
 
 domains.add("rapidgator.net", {
+    group: "hosts",
     continue() {
         hook.dispatch({ type: "click", target: ".free .btn-free, .btn-download" });
         el.click(captcha.turnstile("#submit-button"));
@@ -3103,6 +2957,7 @@ domains.add("imagec.at", {
 });
 
 domains.add("down.mdiaload.com", generics.antiAdbCore, {
+    group: "hosts",
     continue() {
         el.click("input[name='method_free'][type='submit']");
         el.scroll(".download-option-btn");
@@ -3222,6 +3077,7 @@ domains.add(["forumdinheiro.com", "guis2.com", "horoscopeonday.com"], generics.h
 });
 
 domains.add(["www.filecrypt.cc", "filecrypt.cc"], {
+    group: "hosts",
     async patcher() {
         el.hide("html > :not(body), body > :is(iframe, div, img):not(#page)");
 
@@ -3262,6 +3118,7 @@ domains.add(["www.filecrypt.cc", "filecrypt.cc"], {
 });
 
 domains.add("usersdrive.com", {
+    group: "hosts",
     continue() {
         el.click(captcha.turnstile("#downloadbtn:not(.disabled)"));
         el.follow(".btn-download[href]");
@@ -3269,6 +3126,7 @@ domains.add("usersdrive.com", {
 });
 
 domains.add("nitroflare.com", {
+    group: "hosts",
     patcher() {
         el.hide("#superbox-overlay, #superbox-wrapper");
     },
@@ -3279,6 +3137,7 @@ domains.add("nitroflare.com", {
 });
 
 domains.add(["megaup.net", "download.megaup.net"], {
+    group: "hosts",
     patcher() {
         hook.haste();
     },
@@ -3289,6 +3148,7 @@ domains.add(["megaup.net", "download.megaup.net"], {
 });
 
 domains.add("ddownload.com", generics.visible, {
+    group: "hosts",
     patcher() {
         el.hide(".dk-pricing, .modern-footer, #dl-promo-card");
     },
@@ -3298,6 +3158,7 @@ domains.add("ddownload.com", generics.visible, {
 });
 
 domains.add("fileserve.com", generics.visible, {
+    group: "hosts",
     patcher() {
         el.hide("#desktop-upsell-container, .comparison-wrapper, .premium-banner");
         el.hide(".dl-half-left");
@@ -3311,6 +3172,7 @@ domains.add("fileserve.com", generics.visible, {
 });
 
 domains.add("katfile.co", {
+    group: "hosts",
     continue() {
         el.click(".kfd-slow", { wait: 1000, limit: 2 });
         el.click(captcha.turnstile(".downloadbtn"));
@@ -3322,6 +3184,7 @@ domains.add("katfile.co", {
 });
 
 domains.add("filestore.me", {
+    group: "hosts",
     continue() {
         el.click("#method_free[value='Free Download']");
 
