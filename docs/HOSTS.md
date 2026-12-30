@@ -1,13 +1,11 @@
-# Supported Hosts
+# Supported hosts
 
-**English** · [Português (BR)](https://github.com/andradeatdev/auto-continue-shortlinks/blob/main/docs/HOSTS.pt-BR.md)
-
-Every host the script supports.
+**English** · [Português (BR)](HOSTS.pt-BR.md)
 
 ## Hosts
 
-| Host | speeds up the timer | — |
-| ---- | :--------: | — |
+| Host | speeds up the timer | uses the cache |
+| ---- | :--------: | :--------: |
 | 4us.indevs.in | — | — |
 | adfoc.us | — | — |
 | aii.sh | — | ✅ |
@@ -16,8 +14,8 @@ Every host the script supports.
 | anon.to | — | — |
 | apkadmin.com | — | — |
 | app.khaddavi.net | — | — |
-| app.lovemodz.space | — | — |
-| aradmag.online | — | — |
+| app.lovemodz.space | ✅ | — |
+| aradmag.online | ✅ | — |
 | astrorede.com | — | — |
 | avnsgames.com | — | — |
 | biosjourney.com | — | — |
@@ -27,51 +25,43 @@ Every host the script supports.
 | boost.ink | — | — |
 | bst.gg | — | — |
 | business.hairmova.com | — | — |
-| cety.app | — | ✅ |
 | clksz.com | — | ✅ |
 | cloud.unblockedgames.world | — | — |
 | cloudfam.io | — | — |
-| cloudhostt.com | — | — |
+| cloudhostt.com | ✅ | — |
 | coinclix.co | — | — |
 | crm.urlwebsite.com | — | — |
-| cutlink.net | — | ✅ |
-| cutnet.net | — | ✅ |
-| cuttlinks.com | — | ✅ |
 | cuttty.com | — | ✅ |
-| dailyuploads.net | — | — |
+| dailyuploads.net | ✅ | — |
 | datanodes.to | — | — |
 | datavaults.co | — | — |
 | ddownload.com | — | — |
 | devuploads.com | — | — |
-| djxmaza.in | — | — |
 | down.mdiaload.com | — | — |
-| download.megaup.net | — | — |
+| download.megaup.net | ✅ | — |
 | echo.cararabic.com | — | — |
 | echo.infotipsnet.com | — | — |
 | eduify.app | — | — |
 | en.mrproblogger.com | — | ✅ |
 | en.thenaukriadda.in | — | ✅ |
 | esladvice.com | — | — |
-| exe-links.com | — | ✅ |
-| exe-urls.com | — | ✅ |
-| exego.app | — | ✅ |
 | exeygo.com | — | ✅ |
-| exnion.com | — | ✅ |
 | f95zone.to | — | ✅ |
 | fc-lc.xyz | — | — |
 | fdsite.lat | — | — |
 | www.file-upload.org | — | — |
 | filecrypt.cc | — | — |
+| www.filecrypt.cc | — | — |
 | filekeeper.net | — | — |
 | fileroy.com | — | — |
 | fileserve.com | — | — |
-| filespayouts.com | — | — |
+| filespayouts.com | ✅ | — |
 | filestore.me | — | — |
-| filesyard.com | — | — |
-| financeehelp.com | — | — |
-| financeguidz.com | — | — |
+| filesyard.com | ✅ | — |
+| financeehelp.com | ✅ | — |
+| financeguidz.com | ✅ | — |
 | flycutlink.com | — | — |
-| forumdinheiro.com | — | — |
+| forumdinheiro.com | ✅ | — |
 | fuckingfast.co | — | — |
 | gamescrate.app | — | — |
 | geekgrove.net | — | — |
@@ -80,51 +70,50 @@ Every host the script supports.
 | go.fakta.id | — | — |
 | www.google.com | — | — |
 | gplinks.co | — | — |
-| guis2.com | — | — |
-| gujjukhabar.in | — | — |
-| horoscopeonday.com | — | — |
+| guis2.com | ✅ | — |
+| horoscopeonday.com | ✅ | — |
 | horrorpay.online | — | — |
 | icutlink.com | — | — |
 | imagec.at | — | — |
 | inshorturl.in | — | — |
 | intercelestial.com | — | ✅ |
 | invest.datapendidikan.com | — | — |
-| jobs.jobsady.com | — | — |
+| jobs.jobsady.com | ✅ | — |
 | jobzhub.store | — | — |
 | katfile.co | — | — |
-| keeplinks.org | — | — |
+| www.keeplinks.org | — | — |
 | linegee.net | — | ✅ |
 | link.snipcash.com | — | ✅ |
 | link4m.net | — | — |
 | linkjust.com | — | ✅ |
-| linkvertise.com | — | ✅ |
+| linkvertise.com | ✅ | ✅ |
 | lnbz.la | — | ✅ |
 | lnbzi.com | — | ✅ |
-| loanbixby.com | — | — |
+| loanbixby.com | ✅ | — |
 | mahitimanch.in | — | — |
-| megaup.net | — | — |
+| megaup.net | ✅ | — |
 | www.mirrored.to | — | — |
-| modsfire.com | — | — |
-| mortgageln.com | — | — |
-| mtc1.evloadercarrompool.com | — | — |
-| mtc1.higgsdominorpapk.com | — | — |
-| mtc1.jobyojna.com | — | — |
+| modsfire.com | ✅ | — |
+| mortgageln.com | ✅ | — |
+| mtc1.evloadercarrompool.com | ✅ | — |
+| mtc1.higgsdominorpapk.com | ✅ | — |
+| mtc1.jobyojna.com | ✅ | — |
 | mtc1.questain.com | — | — |
 | mtc1.thehiddenatlas.in | — | — |
+| mtc1.uptestbook.in | ✅ | — |
 | nerventualken.com | — | — |
-| nexusmods.com | — | — |
+| www.nexusmods.com | — | — |
 | nitroflare.com | — | — |
 | no-bots-allowed.org | — | — |
 | noble.ogrenciyardim.net | — | — |
 | noble.resultlogin.com.bd | — | — |
 | oii.io | — | — |
 | oii.la | — | ✅ |
-| online-fix.me | — | ✅ |
-| ouo.io | — | ✅ |
-| ouo.press | — | ✅ |
+| online-fix.me | ✅ | ✅ |
+| ouo.io | ✅ | ✅ |
+| ouo.press | ✅ | ✅ |
 | pahe.ink | — | — |
 | pahe.plus | — | ✅ |
-| pdfhindibook.com | — | — |
 | pixq.online | — | — |
 | premium.hairmova.com | — | — |
 | prime.poetryinurdu.pk | — | — |
@@ -133,19 +122,18 @@ Every host the script supports.
 | psarips.is | — | ✅ |
 | rapidgator.net | — | — |
 | rekonise.com | — | ✅ |
-| safefileku.com | — | — |
+| safefileku.com | ✅ | — |
 | safelinkearn.com | — | — |
-| sfl.gl | — | — |
+| sfl.gl | — | ✅ |
 | shortlink.click | — | — |
 | shortxlinks.com | — | — |
 | shrinki.cc | — | ✅ |
 | shrinkme.click | — | ✅ |
-| skrresults.com | — | — |
-| smartfeecalculator.com | — | — |
+| skrresults.com | ✅ | — |
 | speedy-links.com | — | ✅ |
 | srnky.com | — | ✅ |
-| sub2get.com | — | — |
-| techbixby.com | — | — |
+| www.sub2get.com | — | — |
+| techbixby.com | ✅ | — |
 | textfrog.com | — | — |
 | themepluginblog.com | — | — |
 | themezon.net | — | — |
@@ -154,10 +142,11 @@ Every host the script supports.
 | topshare.in | — | — |
 | tpi.li | — | ✅ |
 | uiil.ink | — | ✅ |
+| up-4ever.net | — | — |
 | www.up-4ever.net | — | — |
 | upfiles.com | — | — |
 | upfilesgo.com | — | — |
-| uploadedpremiumlink.net | — | — |
+| www.uploadedpremiumlink.net | — | — |
 | uploadrar.com | — | — |
 | uploady.io | — | — |
 | usersdrive.com | — | — |
@@ -168,9 +157,7 @@ Every host the script supports.
 
 ## Final hosts (destinations)
 
-When you land on one of these hosts, the script saves which shortlink got you there. The next
-visit goes straight to the destination. `pahe.plus`, `ouo.io` and `ouo.press` also appear above:
-they work as shortlinks **and** destinations.
+When you land on one of these hosts, the script saves which shortlink led you there so the next visit goes straight to the destination. `pahe.plus`, `ouo.io`, and `ouo.press` also appear above because they work as both shortlinks and destinations.
 
 | Host | What it is | Notes |
 | --- | --- | --- |
@@ -185,7 +172,6 @@ they work as shortlinks **and** destinations.
 | ouo.io | shortlink | also automated by its own template |
 | ouo.press | shortlink | also automated by its own template |
 
-- Only the "shortlink → destination" pair goes to the shared cache. Nothing else about the
-  visit is sent.
+The script only sends the shortlink and destination pair to the shared cache. It sends nothing else about your visit.
 
 
