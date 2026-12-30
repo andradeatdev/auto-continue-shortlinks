@@ -1,0 +1,54 @@
+name: Publish release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - src/script.user.js
+      - scripts/build.mjs
+      - package.json
+      - bun.lock
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-release
+  cancel-in-progress: true
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - name: Build userscript
+        run: node scripts/build.mjs
+
+      - name: Publish to release branch
+        run: |
+          out=$(mktemp -d)
+          cp dist/script.user.js "$out/script.user.js"
+
+          git -C "$out" init -b release
+          git -C "$out" config user.name "github-actions[bot]"
+          git -C "$out" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$out" add script.user.js
+          git -C "$out" commit -m "build(release): sync from ${GITHUB_SHA::7}"
+
+          git -C "$out" remote add origin "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"
+          git -C "$out" push --force origin release
