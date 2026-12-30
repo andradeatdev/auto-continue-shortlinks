@@ -3,8 +3,7 @@ node_modules
 
 # output
 out
-dist/*
-!dist/script.user.js
+dist
 debug
 *.tgz
 
