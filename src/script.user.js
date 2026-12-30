@@ -133,7 +133,7 @@ const matcher = {
     },
 
     text(actual, expected) {
-        if (this.nil(expected)) return true;
+        if (expected === null || expected === undefined) return true;
 
         if (typeof expected === "object" && !(expected instanceof RegExp)) {
             const { includes, excludes } = expected;
@@ -145,68 +145,62 @@ const matcher = {
         return matcher.value(actual, expected);
     },
 
-    attrs(node, attrs) {
-        if (this.nil(attrs)) return true;
-        return Object.entries(attrs).every(([name, expected]) => {
-            if (expected === true) return node.hasAttribute(name);
-            if (expected === false) return !node.hasAttribute(name);
-            return matcher.value(node.getAttribute(name), expected);
-        });
-    },
-
-    props(node, props) {
-        if (this.nil(props)) return true;
-        return Object.entries(props).every(([key, expected]) => matcher.value(node[key], expected));
-    },
-
-    css(node, css) {
-        if (this.nil(css)) return true;
-        const style = getComputedStyle(node);
-        return Object.entries(css).every(([key, value]) => style[key] === value);
-    },
-
-    is(node, selector) {
-        return typeof node?.matches === "function" && node.matches(selector);
-    },
-
-    visibility(node, visible) {
-        if (this.nil(visible)) return true;
-        return node.checkVisibility({ visibilityProperty: true, opacityProperty: true }) === visible;
-    },
-
     node(node, options) {
-        if (this.nil(options)) return true;
-        if (typeof options === "string") return this.is(node, options);
-        const { is, not, attrs, props, text, visible, css, when } = options;
+        const isNil = (v) => v === null || v === undefined;
+        if (isNil(options)) return true;
+
+        const is = (selector) => typeof node?.matches === "function" && node.matches(selector);
+        if (typeof options === "string") return is(options);
+
+        const matchAttrs = (attrs) => {
+            if (typeof node?.hasAttribute !== "function" || typeof node?.getAttribute !== "function") return false;
+            return Object.entries(attrs).every(([name, expected]) => {
+                if (expected === true) return node.hasAttribute(name);
+                if (expected === false) return !node.hasAttribute(name);
+                return matcher.value(node.getAttribute(name), expected);
+            });
+        };
+
+        const matchProps = (props) =>
+            Boolean(node) && Object.entries(props).every(([key, expected]) => matcher.value(node[key], expected));
+
+        const matchCss = (css) => {
+            if (node?.nodeType !== 1) return false;
+            const style = getComputedStyle(node);
+            return Object.entries(css).every(([key, value]) => style[key] === value);
+        };
+
+        const matchVisible = (visible) =>
+            typeof node?.checkVisibility === "function"
+            && node.checkVisibility({ visibilityProperty: true, opacityProperty: true }) === visible;
+
+        const { is: sel, not, attrs, props, text, visible, css, when } = options;
 
         const checks = [
-            [!this.nil(is), () => !this.is(node, is)],
-            [!this.nil(not), () => this.is(node, not)],
-            [!this.nil(attrs), () => !this.attrs(node, attrs)],
-            [!this.nil(props), () => !this.props(node, props)],
-            [!this.nil(text), () => !this.text(node.textContent, text)],
-            [typeof visible === "boolean", () => !this.visibility(node, visible)],
-            [!this.nil(css), () => !this.css(node, css)],
-            [!this.nil(when), () => !when(node)],
+            [!isNil(sel), () => !is(sel)],
+            [!isNil(not), () => is(not)],
+            [!isNil(attrs), () => !matchAttrs(attrs)],
+            [!isNil(props), () => !matchProps(props)],
+            [!isNil(text), () => !matcher.text(node?.textContent, text)],
+            [typeof visible === "boolean", () => !matchVisible(visible)],
+            [!isNil(css), () => !matchCss(css)],
+            [!isNil(when), () => !when(node)],
         ];
 
         return checks.every(([enabled, test]) => !enabled || !test());
     },
 
-    source(fn) {
-        const handler = typeof fn === "function" ? fn : fn?.handleEvent;
-        return typeof handler === "function" ? handler.toString() : "";
-    },
-
     listener({ type, target, text } = {}) {
-        return (self, name, handler) =>
-            (matcher.nil(type) || matcher.value(name, type, { exact: true }))
-            && matcher.node(self, target)
-            && (matcher.nil(text) || matcher.text(matcher.source(handler), text));
-    },
+        const isNil = (v) => v === null || v === undefined;
+        const source = (fn) => {
+            const handler = typeof fn === "function" ? fn : fn?.handleEvent;
+            return typeof handler === "function" ? handler.toString() : "";
+        };
 
-    nil(value) {
-        return value === null || value === undefined;
+        return (self, name, handler) =>
+            (isNil(type) || matcher.value(name, type, { exact: true }))
+            && matcher.node(self, target)
+            && (isNil(text) || matcher.text(source(handler), text));
     },
 };
 
