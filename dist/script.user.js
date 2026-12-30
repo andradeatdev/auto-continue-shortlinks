@@ -2133,12 +2133,14 @@ domains.add("intercelestial.com", generics.adb, generics.pahe, generics.xxc, {
 });
 
 domains.add("vexfile.com", {
+    group: "hosts",
     continue() {
         el.follow(".generate-link[href]:not(.blocked)");
     },
 });
 
 domains.add("filespayouts.com", generics.haste({ text: "tick" }), {
+    group: "hosts",
     continue() {
         el.click("#method_free");
         el.click(captcha.turnstile("#downloadbtn"));
@@ -2146,10 +2148,12 @@ domains.add("filespayouts.com", generics.haste({ text: "tick" }), {
 });
 
 domains.add("modsfire.com", generics.haste(), {
+    group: "hosts",
     continue() { el.click(".download-button"); },
 });
 
 domains.add("www.file-upload.org", {
+    group: "hosts",
     continue() {
         el.click("button[name='method_free']");
         el.click(captcha.hcaptcha("#downloadbtn:not([disabled])"));
@@ -2157,6 +2161,7 @@ domains.add("www.file-upload.org", {
 });
 
 domains.add(["upfilesgo.com", "upfiles.com"], {
+    group: "hosts",
     continue() {
         el.watch("form#free-download-form", node => node.submit());
         el.watch(`form#file-captcha${captcha.turnstile()}`, node => node.submit());
@@ -2172,12 +2177,14 @@ domains.add(["upfilesgo.com", "upfiles.com"], {
 });
 
 domains.add("safefileku.com", generics.haste(), {
+    group: "hosts",
     continue() {
         el.click(captcha.turnstile("button[type='submit']"));
     },
 });
 
 domains.add("uploadrar.com", {
+    group: "hosts",
     continue() {
         el.click("button[name='method_free']");
         el.click("#downloadbtn:not([disabled])");
@@ -2224,6 +2231,7 @@ domains.add("aradmag.online", generics.haste(), {
 });
 
 domains.add("uploady.io", {
+    group: "hosts",
     continue() {
         el.click("#free_dwn");
         el.click("#downloadbtn");
@@ -2231,12 +2239,14 @@ domains.add("uploady.io", {
 });
 
 domains.add("apkadmin.com", {
+    group: "hosts",
     continue() {
         el.click("#downloadbtn");
     },
 });
 
 domains.add(["www.up-4ever.net", "up-4ever.net"], {
+    group: "hosts",
     continue() {
         el.click(`button[name="method_free"]`);
         el.click("#downloadbtn.is-ready");
@@ -2307,6 +2317,7 @@ domains.add("avnsgames.com", {
 });
 
 domains.add("zdrive.to", {
+    group: "hosts",
     continue() {
         el.click("#freeBtn", { wait: 500 });
         el.click("#down_1Form button", { match: { visible: true } });
@@ -2316,6 +2327,7 @@ domains.add("zdrive.to", {
 });
 
 domains.add("cloudfam.io", {
+    group: "hosts",
     continue() {
         el.follow("#btn-clean-continue[href]");
         el.follow("#cf-btn-free[href]");
@@ -2474,6 +2486,7 @@ domains.add("nerventualken.com", {
 });
 
 domains.add("datanodes.to", {
+    group: "hosts",
     continue() {
         el.click("#method_free:not([disabled])");
         el.click("[data-dl-free]");
@@ -2481,12 +2494,14 @@ domains.add("datanodes.to", {
 });
 
 domains.add("fuckingfast.co", {
+    group: "hosts",
     continue() {
         el.click(".link-button", { wait: 500 });
     },
 });
 
 domains.add("filekeeper.net", {
+    group: "hosts",
     continue() {
         el.click("#download-button");
     },
@@ -2576,6 +2591,7 @@ domains.add("www.mirrored.to", {
 });
 
 domains.add("www.nexusmods.com", {
+    group: "hosts",
     continue() {
         el.click("mod-file-download >>> .nxm-button-secondary-filled-weak");
     },
@@ -2611,12 +2627,14 @@ domains.add("online-fix.me", generics.haste(), {
 });
 
 domains.add("anon.to", {
+    group: "hosts",
     continue() {
         el.follow("a#continue[href]");
     },
 });
 
 domains.add("devuploads.com", {
+    group: "hosts",
     continue() {
         el.click("[type='submit'][name='method_free']:not([disabled], [value*='Please wait'])", { wait: 1000, limit: 2 });
         el.click(".dl-actions button[type='submit']", { wait: 1000 });
@@ -2630,6 +2648,7 @@ domains.add("devuploads.com", {
 });
 
 domains.add("datavaults.co", {
+    group: "hosts",
     continue() {
         el.click("#original");
         el.click(captcha.recaptcha("#downloadbtn:not([disabled])"));
@@ -2659,6 +2678,7 @@ domains.add("topshare.in", {
 });
 
 domains.add("dailyuploads.net", generics.haste(), {
+    group: "hosts",
     continue() {
         el.click(".du-dl-opt.is-free");
         el.click("#downloadbtn:not([disabled])");
@@ -2789,6 +2809,7 @@ domains.add("www.keeplinks.org", {
 });
 
 domains.add("rapidgator.net", {
+    group: "hosts",
     continue() {
         hook.dispatch({ type: "click", target: ".free .btn-free, .btn-download" });
         el.click(captcha.turnstile("#submit-button"));
@@ -2956,6 +2977,7 @@ domains.add("imagec.at", {
 });
 
 domains.add("down.mdiaload.com", generics.adb, {
+    group: "hosts",
     continue() {
         el.click("input[name='method_free'][type='submit']");
         el.scroll(".download-option-btn");
@@ -3075,6 +3097,7 @@ domains.add(["forumdinheiro.com", "guis2.com", "horoscopeonday.com"], generics.h
 });
 
 domains.add(["www.filecrypt.cc", "filecrypt.cc"], {
+    group: "hosts",
     async patcher() {
         el.hide("html > :not(body), body > :is(iframe, div, img):not(#page)");
 
@@ -3115,6 +3138,7 @@ domains.add(["www.filecrypt.cc", "filecrypt.cc"], {
 });
 
 domains.add("usersdrive.com", {
+    group: "hosts",
     continue() {
         el.click(captcha.turnstile("#downloadbtn:not(.disabled)"));
         el.follow(".btn-download[href]");
@@ -3122,6 +3146,7 @@ domains.add("usersdrive.com", {
 });
 
 domains.add("nitroflare.com", {
+    group: "hosts",
     patcher() {
         el.hide("#superbox-overlay, #superbox-wrapper");
     },
@@ -3132,6 +3157,7 @@ domains.add("nitroflare.com", {
 });
 
 domains.add(["megaup.net", "download.megaup.net"], {
+    group: "hosts",
     patcher() {
         hook.haste();
     },
@@ -3142,6 +3168,7 @@ domains.add(["megaup.net", "download.megaup.net"], {
 });
 
 domains.add("ddownload.com", generics.visible, {
+    group: "hosts",
     patcher() {
         el.hide(".dk-pricing, .modern-footer, #dl-promo-card");
     },
@@ -3151,6 +3178,7 @@ domains.add("ddownload.com", generics.visible, {
 });
 
 domains.add("fileserve.com", generics.visible, {
+    group: "hosts",
     patcher() {
         el.hide("#desktop-upsell-container, .comparison-wrapper, .premium-banner");
         el.hide(".dl-half-left");
@@ -3164,6 +3192,7 @@ domains.add("fileserve.com", generics.visible, {
 });
 
 domains.add("katfile.co", {
+    group: "hosts",
     continue() {
         el.click(".kfd-slow", { wait: 1000, limit: 2 });
         el.click(captcha.turnstile(".downloadbtn"));
@@ -3175,6 +3204,7 @@ domains.add("katfile.co", {
 });
 
 domains.add("filestore.me", {
+    group: "hosts",
     continue() {
         el.click("#method_free[value='Free Download']");
 
