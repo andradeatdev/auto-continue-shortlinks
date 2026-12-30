@@ -661,7 +661,7 @@ const hook = {
     },
 
     define(owner, property, input) {
-        const orig = hook.base(owner, property);
+        const orig = hook.descriptor(owner, property);
         const { get, set } = input;
         const isConstant = "value" in input;
         const isCustom = isConstant || Boolean(get);
@@ -691,15 +691,15 @@ const hook = {
         return handle.make({ stop: undo });
     },
 
-    getter(owner, property, fn) {
+    get(owner, property, fn) {
         return hook.define(owner, property, { get: (getter, self) => fn(getter, self) });
     },
 
-    setter(owner, property, fn) {
+    set(owner, property, fn) {
         return hook.define(owner, property, { set: (value, setter, self) => fn(value, setter, self) });
     },
 
-    constant(owner, property, value) {
+    const(owner, property, value) {
         return hook.define(owner, property, { value });
     },
 
@@ -707,7 +707,7 @@ const hook = {
         const [property, ...rest] = chain.split(".");
         if (!property) return handle.make({ applied: false });
 
-        if (rest.length === 0) return hook.constant(owner, property, value);
+        if (rest.length === 0) return hook.const(owner, property, value);
 
         const current = owner[property];
         if (current && typeof current === "object") return hook.trap(current, rest.join("."), value);
@@ -736,7 +736,7 @@ const hook = {
         });
     },
 
-    base(owner, property) {
+    descriptor(owner, property) {
         let desc;
         for (let o = owner; o && !desc; o = Object.getPrototypeOf(o)) {
             desc = Object.getOwnPropertyDescriptor(o, property);
@@ -757,7 +757,7 @@ const hook = {
         };
     },
 
-    listener(input = {}) {
+    drop(input = {}) {
         const matches = matcher.listener(input);
 
         return hook.apply(win.EventTarget.prototype, "addEventListener", ({ self, args, call }) => {
@@ -1547,12 +1547,12 @@ const generics = {
             ]);
 
             const doc = Document.prototype;
-            hook.constant(doc, "visibilityState", "visible");
-            hook.constant(doc, "hidden", false);
-            hook.constant(doc, "webkitVisibilityState", "visible");
-            hook.constant(doc, "webkitHidden", false);
-            hook.constant(doc, "mozVisibilityState", "visible");
-            hook.constant(doc, "mozHidden", false);
+            hook.const(doc, "visibilityState", "visible");
+            hook.const(doc, "hidden", false);
+            hook.const(doc, "webkitVisibilityState", "visible");
+            hook.const(doc, "webkitHidden", false);
+            hook.const(doc, "mozVisibilityState", "visible");
+            hook.const(doc, "mozHidden", false);
             hook.apply(doc, "hasFocus", () => true);
 
             const blockInline = (target, props) => {
@@ -1717,10 +1717,10 @@ const generics = {
                 return call();
             });
 
-            hook.getter(win, "outerWidth", (get, self) => {
+            hook.get(win, "outerWidth", (get, self) => {
                 return self.innerWidth * self.devicePixelRatio;
             });
-            hook.getter(win, "outerHeight", (get, self) => {
+            hook.get(win, "outerHeight", (get, self) => {
                 return self.innerHeight * self.devicePixelRatio;
             });
 
@@ -1846,16 +1846,16 @@ domains.add(["invest.datapendidikan.com", "crm.urlwebsite.com", "go.fakta.id"], 
         el.hide(".crumb, .post-title, .post-meta, .share, figure, .toc, .site-footer, .side, .section-title, h1");
         hook.mask(AD_SELECTORS, { styles: { display: "block", visibility: "visible" } });
 
-        hook.getter(win.HTMLElement.prototype, "offsetParent", (getter, self) => {
+        hook.get(win.HTMLElement.prototype, "offsetParent", (getter, self) => {
             return isAd(self) ? document.body : getter();
         });
-        hook.getter(win.HTMLElement.prototype, "offsetHeight", (getter, self) => {
+        hook.get(win.HTMLElement.prototype, "offsetHeight", (getter, self) => {
             return isAd(self) ? 1 : getter();
         });
-        hook.getter(win.HTMLElement.prototype, "offsetWidth", (getter, self) => {
+        hook.get(win.HTMLElement.prototype, "offsetWidth", (getter, self) => {
             return isAd(self) ? 1 : getter();
         });
-        hook.setter(win.HTMLImageElement.prototype, "src", (value, setter, self) => {
+        hook.set(win.HTMLImageElement.prototype, "src", (value, setter, self) => {
             self.onerror = undefined;
             self.onload();
         });
@@ -1875,7 +1875,7 @@ domains.add(["xut.io", "textfrog.com", "eduify.app", "gamescrate.app"], generics
 
 domains.add(["fc-lc.xyz", "oii.io"], {
     patcher() {
-        hook.constant(win, "AdscoreInit", () => { });
+        hook.const(win, "AdscoreInit", () => { });
     },
     async continue() {
         el.click(captcha.hcaptcha("button#hCaptchaShortlink"));
@@ -2225,9 +2225,9 @@ domains.add("geekgrove.net", {
         window.close();
     },
     patcher() {
-        hook.constant(win.document, "activeElement", { tagName: "IFRAME" });
+        hook.const(win.document, "activeElement", { tagName: "IFRAME" });
         hook.apply(win.Document.prototype, "hasFocus", () => false);
-        hook.listener({ type: "click", target: { not: "button" } });
+        hook.drop({ type: "click", target: { not: "button" } });
 
         el.remove(".container-fluid:has(h2), body > .row, nav ~ .row, body .▶, .revbid-bottom-container, html > iframe, .▭, body > div:has(#accept-btn), div[style*='z-index']");
     },
@@ -2903,8 +2903,8 @@ domains.add(["forumdinheiro.com", "guis2.com", "horoscopeonday.com"], generics.h
     },
     patcher() {
         const page = (delay = 1000) => {
-            const undoHidden = hook.constant(document, "hidden", true);
-            const undoVisibility = hook.constant(document, "visibilityState", "hidden");
+            const undoHidden = hook.const(document, "hidden", true);
+            const undoVisibility = hook.const(document, "visibilityState", "hidden");
 
             win.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
             document.dispatchEvent(new Event("visibilitychange"));
