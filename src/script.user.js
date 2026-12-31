@@ -2018,10 +2018,6 @@ domains.add("intercelestial.com", generics.adb, generics.pahe, generics.xxc, {
         }, { limit: 3 });
     },
     patcher() {
-        hook.apply(win, "open", () => { });
-        hook.const(win, "LLct", "1");
-        hook.get(win, "LLpd", () => Date.now() - 284);
-
         el.hide(`.right-sidebar.penci_sidebar.container, .penci-home-popular-posts.container, p, ul, li, [href*="s0-greate"], #sidebar, .post-pagination, .single-breadcrumb.penci-breadcrumb.container, .penci-move-title-above.post-image, #footer-section, .post-related, #comments, .post-share.tags-share-box, .alignleft.wp-caption, #target.pk-page-ready > #sales-banner, html > div`);
     },
 });
