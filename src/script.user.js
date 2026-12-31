@@ -1745,7 +1745,7 @@ const generics = {
             // });
         },
     },
-    adb: {
+    antiadbcore: {
         patcher() {
             // const AD_REGEX = /pagead2.googlesyndication.com|securepubads.g.doubleclick.net|googletagservices.com|s.amazon-adsystem.com|googleadservices.com/;
 
@@ -1855,7 +1855,7 @@ const generics = {
     },
 };
 
-domains.add(["tpi.li", "oii.la", "srnky.com", "clksz.com", "aii.sh"], generics.adb, generics.pahe, generics.visible, {
+domains.add(["tpi.li", "oii.la", "srnky.com", "clksz.com", "aii.sh"], generics.antiadbcore, generics.pahe, generics.visible, {
     shortlink: bypass.slug,
     gate: bypass.gate,
     continue() {
@@ -1985,7 +1985,7 @@ domains.add(["premium.hairmova.com", "product.hairmova.com", "business.hairmova.
     },
 });
 
-domains.add("pahe.ink", generics.adb, generics.pahe, {
+domains.add("pahe.ink", generics.antiadbcore, generics.pahe, {
     patcher() {
         const isPopupUrl = url => typeof url === "string" && /\/wp-(?:content|includes)\//.test(url);
         const findLink = ev => ev.composedPath().find((element) => element.matches?.("a[href], area[href]"));
@@ -2009,17 +2009,17 @@ domains.add("pahe.ink", generics.adb, generics.pahe, {
     },
 });
 
-domains.add("linegee.net", generics.adb, generics.pahe, generics.xxc, {
+domains.add("linegee.net", generics.antiadbcore, generics.pahe, generics.xxc, {
     shortlink: bypass.slug,
     continue() {
         el.click(".btn-primary", { wait: 4000 });
     },
 });
 
-domains.add("pahe.plus", generics.adb, generics.pahe, {
+domains.add("pahe.plus", generics.antiadbcore, generics.pahe, {
     shortlink: bypass.slug,
     continue() {
-        el.watch(captcha.hcaptcha("#invisibleCaptchaShortlink:not([disabled])"), node => node.click());
+        el.watch(`${captcha.hcaptcha()} form#link-view`, node => node.submit());
         el.follow(".get-link[href^='https://']:not(.disabled)");
     },
     patcher() {
@@ -2205,7 +2205,7 @@ domains.add("toolskitpro.net", {
     },
 });
 
-domains.add(["lnbz.la", "lnbzi.com"], generics.adb, generics.pahe, generics.link, {
+domains.add(["lnbz.la", "lnbzi.com"], generics.antiadbcore, generics.pahe, generics.link, {
     shortlink: bypass.slug,
     gate: bypass.gate,
     continue() {
@@ -2889,7 +2889,7 @@ domains.add("imagec.at", {
     },
 });
 
-domains.add("down.mdiaload.com", generics.adb, {
+domains.add("down.mdiaload.com", generics.antiadbcore, {
     group: "hosts",
     continue() {
         el.click("input[name='method_free'][type='submit']");
