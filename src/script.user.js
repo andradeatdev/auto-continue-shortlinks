@@ -1640,114 +1640,114 @@ const generics = {
     },
     pahe: {
         patcher() {
-            el.find("link[href*='120x600-']").then(n => { n.href = "data:text/css,/120x600-x"; });
+            // el.find("link[href*='120x600-']").then(n => { n.href = "data:text/css,/120x600-x"; });
 
-            hook.apply(win.EventTarget.prototype, "dispatchEvent", ({ args: [event], call }) => {
-                if (event.type === "DOMContentLoaded") return;
-                return call();
-            });
+            // hook.apply(win.EventTarget.prototype, "dispatchEvent", ({ args: [event], call }) => {
+            //     if (event.type === "DOMContentLoaded") return;
+            //     return call();
+            // });
 
-            hook.apply(win.performance, "getEntriesByName", ({ args: [name], call }) => {
-                if (typeof name === "string" && /gpt(?:%2E|[.])js/i.test(name)) {
-                    return [{ name, entryType: "resource", encodedBodySize: 1, decodedBodySize: 32_768 }];
-                }
+            // hook.apply(win.performance, "getEntriesByName", ({ args: [name], call }) => {
+            //     if (typeof name === "string" && /gpt(?:%2E|[.])js/i.test(name)) {
+            //         return [{ name, entryType: "resource", encodedBodySize: 1, decodedBodySize: 32_768 }];
+            //     }
 
-                return call();
-            });
+            //     return call();
+            // });
 
-            const mirror = (url, dest) => {
-                net.request(url, {
-                    headers: {
-                        "Referer": `${location.origin}/`,
-                        "Sec-Fetch-Dest": dest,
-                        "Sec-Fetch-Mode": "no-cors",
-                        "Sec-Fetch-Site": "same-origin",
-                    },
-                });
-            };
+            // const mirror = (url, dest) => {
+            //     net.request(url, {
+            //         headers: {
+            //             "Referer": `${location.origin}/`,
+            //             "Sec-Fetch-Dest": dest,
+            //             "Sec-Fetch-Mode": "no-cors",
+            //             "Sec-Fetch-Site": "same-origin",
+            //         },
+            //     });
+            // };
 
-            document.addEventListener("error", event => {
-                const source = event.target;
+            // document.addEventListener("error", event => {
+            //     const source = event.target;
 
-                if (source instanceof HTMLScriptElement && source.src.includes("pagead/conversion.js")) {
-                    mirror(source.src, "script");
-                } else if (source instanceof HTMLLinkElement && source.href.includes("120x600")) {
-                    mirror(source.href, "style");
-                }
-            }, { capture: true });
+            //     if (source instanceof HTMLScriptElement && source.src.includes("pagead/conversion.js")) {
+            //         mirror(source.src, "script");
+            //     } else if (source instanceof HTMLLinkElement && source.href.includes("120x600")) {
+            //         mirror(source.href, "style");
+            //     }
+            // }, { capture: true });
 
-            hook.construct(win, "Image", ({ call }) => {
-                const img = call();
-                img.addEventListener("error", event => {
-                    if (img.src.includes("antiadblockcore.com")) {
-                        event.stopImmediatePropagation();
-                        img.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-                        return;
-                    }
+            // hook.construct(win, "Image", ({ call }) => {
+            //     const img = call();
+            //     img.addEventListener("error", event => {
+            //         if (img.src.includes("antiadblockcore.com")) {
+            //             event.stopImmediatePropagation();
+            //             img.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+            //             return;
+            //         }
 
-                    if (!img.src.includes("ads/banner")) return;
+            //         if (!img.src.includes("ads/banner")) return;
 
-                    mirror(img.src, "image");
-                }, { capture: true });
-                return img;
-            });
+            //         mirror(img.src, "image");
+            //     }, { capture: true });
+            //     return img;
+            // });
 
-            hook.construct(win, "Promise", ({ args, call }) => {
-                const [executor, ...rest] = args;
-                if (typeof executor !== "function") return call();
+            // hook.construct(win, "Promise", ({ args, call }) => {
+            //     const [executor, ...rest] = args;
+            //     if (typeof executor !== "function") return call();
 
-                const wrapper = (resolve, reject) => {
-                    const resolveMod = (value) => {
-                        if (Array.isArray(value) && value.length === 1 && typeof value[0] === "string" && value[0] !== "ok") {
-                            return resolve([]);
-                        }
-                        return resolve(value);
-                    };
-                    return executor(resolveMod, reject);
-                };
-                return call([wrapper, ...rest]);
-            });
+            //     const wrapper = (resolve, reject) => {
+            //         const resolveMod = (value) => {
+            //             if (Array.isArray(value) && value.length === 1 && typeof value[0] === "string" && value[0] !== "ok") {
+            //                 return resolve([]);
+            //             }
+            //             return resolve(value);
+            //         };
+            //         return executor(resolveMod, reject);
+            //     };
+            //     return call([wrapper, ...rest]);
+            // });
 
-            hook.apply(Promise.prototype, "then", ({ args, call }) => {
-                const [onFulfilled, onRejected] = args;
-                if (typeof onFulfilled !== "function") return call();
+            // hook.apply(Promise.prototype, "then", ({ args, call }) => {
+            //     const [onFulfilled, onRejected] = args;
+            //     if (typeof onFulfilled !== "function") return call();
 
-                const modOnFulfilled = function (value) {
-                    if (value?.includes?.("wit_hide") || value?.includes?.("byp_tamper")) {
-                        return onFulfilled.call(this, []);
-                    }
+            //     const modOnFulfilled = function (value) {
+            //         if (value?.includes?.("wit_hide") || value?.includes?.("byp_tamper")) {
+            //             return onFulfilled.call(this, []);
+            //         }
 
-                    return onFulfilled.call(this, value);
-                };
+            //         return onFulfilled.call(this, value);
+            //     };
 
-                return call([modOnFulfilled, onRejected]);
-            });
+            //     return call([onFulfilled, onRejected]);
+            // });
         },
     },
     adb: {
         patcher() {
-            const AD_REGEX = /pagead2.googlesyndication.com|securepubads.g.doubleclick.net|googletagservices.com|s.amazon-adsystem.com|googleadservices.com/;
+            // const AD_REGEX = /pagead2.googlesyndication.com|securepubads.g.doubleclick.net|googletagservices.com|s.amazon-adsystem.com|googleadservices.com/;
 
-            hook.apply(win, "fetch", ({ target, args: [url], call }) => {
-                if (!(typeof url === "string" && AD_REGEX.test(url))) return call();
-                return target("https://jsonplaceholder.typicode.com/users", { mode: "no-cors" });
-            });
+            // hook.apply(win, "fetch", ({ target, args: [url], call }) => {
+            //     if (!(typeof url === "string" && AD_REGEX.test(url))) return call();
+            //     return target("https://jsonplaceholder.typicode.com/users", { mode: "no-cors" });
+            // });
 
-            hook.apply(win.Node.prototype, "appendChild", ({ args: [node], call }) => {
-                const result = call();
+            // hook.apply(win.Node.prototype, "appendChild", ({ args: [node], call }) => {
+            //     const result = call();
 
-                if (node.tagName === "SECTION" ||
-                    node.tagName?.includes("-") ||
-                    node.getHTML?.()?.includes("adblock")) {
-                    node.remove();
-                }
+            //     if (node.tagName === "SECTION" ||
+            //         node.tagName?.includes("-") ||
+            //         node.getHTML?.()?.includes("adblock")) {
+            //         node.remove();
+            //     }
 
-                if (node.nodeName === "SLOT") {
-                    el.hide(":not(slot)", { root: node.getRootNode() });
-                }
+            //     if (node.nodeName === "SLOT") {
+            //         el.hide(":not(slot)", { root: node.getRootNode() });
+            //     }
 
-                return result;
-            });
+            //     return result;
+            // });
         },
     },
     devtools: {
