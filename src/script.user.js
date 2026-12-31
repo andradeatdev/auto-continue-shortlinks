@@ -2028,7 +2028,7 @@ domains.add("pahe.plus", generics.antiadbcore, generics.pahe, {
     },
 });
 
-domains.add("intercelestial.com", generics.adb, generics.pahe, generics.xxc, {
+domains.add("intercelestial.com", generics.antiadbcore, generics.pahe, generics.xxc, {
     shortlink: /^\/\?ht=[a-zA-Z0-9%]+$/,
     continue() {
         el.watch(".myButton", async node => {
