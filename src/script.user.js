@@ -959,6 +959,7 @@ const shadow = {
 const frame = {
     installers: new Set(),
     seen: new WeakSet(),
+    handles: [],
     watcher: undefined,
 
     scope(install) {
@@ -967,62 +968,82 @@ const frame = {
         return this.capture();
     },
 
-    visit(frameWin) {
-        if (!frameWin || frameWin === win) return;
+    visit(realm) {
+        if (!realm) return;
 
-        const realm = frameWin.Function;
-        if (this.seen.has(realm)) return;
-        this.seen.add(realm);
+        const ctor = safe.run(() => realm.Function, { onError: () => { } });
+        if (!ctor || this.seen.has(ctor)) return;
+        this.seen.add(ctor);
 
-        for (const install of this.installers) safe.run(() => install(frameWin));
+        this.observe(realm);
+
+        if (realm !== win) {
+            for (const install of this.installers) safe.run(() => install(realm));
+        }
+
+        this.walk(realm);
+    },
+
+    walk(realm) {
+        for (let i = 0; i < realm.length; i++) this.visit(realm[i]);
+    },
+
+    patch(realm, prototype, names) {
+        for (const name of names) {
+            if (typeof prototype[name] !== "function") continue;
+
+            this.handles.push(hook.apply(prototype, name, ({ call }) => {
+                const result = call();
+                this.walk(realm);
+                return result;
+            }, { mirror: false }));
+        }
+    },
+
+    observe(realm) {
+        const { Node, Element, CharacterData, Document, Range, HTMLIFrameElement, document } = realm;
+        const methods = [
+            [Node, ["appendChild", "insertBefore", "replaceChild"]],
+            [Element, ["append", "prepend", "replaceChildren", "before", "after", "replaceWith", "moveBefore",
+                "insertAdjacentElement", "insertAdjacentHTML", "setHTMLUnsafe"]],
+            [CharacterData, ["before", "after", "replaceWith"]],
+            [Document, ["append", "prepend", "replaceChildren", "moveBefore", "write", "writeln"]],
+            [Range, ["insertNode", "surroundContents"]],
+        ];
+
+        for (const [{ prototype }, names] of methods) {
+            this.patch(realm, prototype, names);
+        }
+
+        for (const name of ["innerHTML", "outerHTML"]) {
+            this.handles.push(hook.set(Element.prototype, name, (value, setter) => {
+                setter();
+                this.walk(realm);
+            }));
+        }
+
+        for (const name of ["contentWindow", "contentDocument"]) {
+            this.handles.push(hook.get(HTMLIFrameElement.prototype, name, getter => {
+                const result = getter();
+                this.visit(name === "contentWindow" ? result : result?.defaultView);
+                return result;
+            }));
+        }
+
+        const onLoad = ({ target }) => this.visit(target.contentWindow);
+        document.addEventListener("load", onLoad, { capture: true });
+        this.handles.push(handle.make({ stop: () => document.removeEventListener("load", onLoad, true) }));
     },
 
     capture() {
         if (this.watcher) return this.watcher;
 
-        const methods = [
-            [win.Node.prototype, "appendChild"],
-            [win.Node.prototype, "insertBefore"],
-            [win.Node.prototype, "replaceChild"],
-
-            [win.Element.prototype, "append"],
-            [win.Element.prototype, "prepend"],
-            [win.Element.prototype, "replaceChildren"],
-            [win.Element.prototype, "before"],
-            [win.Element.prototype, "after"],
-            [win.Element.prototype, "replaceWith"],
-
-            [win.Element.prototype, "insertAdjacentElement"],
-
-            [win.Range.prototype, "insertNode"],
-        ];
-
-        const isNode = (value) => value !== null && typeof value === "object" && typeof value.nodeType === "number";
-
-        const collectFrames = (node) => {
-            const frames = [];
-            if (node.nodeType === 1 && node.tagName === "IFRAME") frames.push(node);
-            if (typeof node.querySelectorAll === "function") {
-                for (const ifr of node.querySelectorAll("iframe")) frames.push(ifr);
-            }
-            return frames;
-        };
-
-        const visitFrame = (iframe) => {
-            if (!iframe.isConnected) return;
-            const frameWin = iframe.contentWindow;
-            this.visit(frameWin);
-        };
-
-        this.watcher = handle.join(methods.map(([prototype, method]) => hook.apply(prototype, method, ({ args, call }) => {
-            const pending = [];
-            for (const arg of args) {
-                if (isNode(arg)) pending.push(...collectFrames(arg));
-            }
-            const result = call();
-            for (const ifr of pending) visitFrame(ifr);
-            return result;
-        }, { mirror: false })));
+        this.watcher = handle.make({
+            stop: () => {
+                for (const item of this.handles) item.stop();
+            },
+        });
+        this.visit(win);
 
         return this.watcher;
     },
