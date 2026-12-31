@@ -2040,6 +2040,15 @@ domains.add("intercelestial.com", generics.antiadbcore, generics.pahe, generics.
     },
     patcher() {
         el.hide(`.right-sidebar.penci_sidebar.container, .penci-home-popular-posts.container, p, ul, li, [href*="s0-greate"], #sidebar, .post-pagination, .single-breadcrumb.penci-breadcrumb.container, .penci-move-title-above.post-image, #footer-section, .post-related, #comments, .post-share.tags-share-box, .alignleft.wp-caption, #target.pk-page-ready > #sales-banner, html > div`);
+        hook.apply(win, "open", () => { });
+        hook.apply(HTMLFormElement.prototype, "submit", ({ self, call }) => {
+            for (const element of self.elements) {
+                if (element.name === "ll_ct" || element.name === "ll_pop") element.value = "1";
+                else if (element.name === "ll_dt") element.value = Math.floor(Math.random() * (480 - 350 + 1) + 350);
+            }
+
+            return call();
+        });
     },
 });
 
