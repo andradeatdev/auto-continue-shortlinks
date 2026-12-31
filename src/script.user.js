@@ -2010,7 +2010,12 @@ domains.add("pahe.plus", generics.adb, generics.pahe, {
 domains.add("intercelestial.com", generics.adb, generics.pahe, generics.xxc, {
     shortlink: /^\/\?ht=[a-zA-Z0-9%]+$/,
     continue() {
-        el.watch(".myButton", node => node.click(), { limit: 3 });
+        el.watch(".myButton", async node => {
+            while (node.isConnected) {
+                await safe.sleep(500);
+                node.click();
+            }
+        }, { limit: 3 });
     },
     patcher() {
         hook.apply(win, "open", () => { });
