@@ -941,6 +941,7 @@ const shadow = {
 
                 observer.attach(inner);
                 yield* pierce(inner.querySelectorAll(part), rest);
+                yield* pierce(inner.querySelectorAll("*"), parts);
             }
         };
 
