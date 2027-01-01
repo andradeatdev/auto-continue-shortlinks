@@ -1605,12 +1605,11 @@ const domains = {
         if (win._cf_chl_opt) return;
 
         const handler = this.compose(...parts.filter(Boolean));
-        const { href } = location;
 
-        const isShortlink = config.cache && bypass.remember(handler.shortlink);
+        if (config.cache) bypass.remember(handler.shortlink);
 
         handler.cache ??= () => {
-            if (isShortlink) safe.run(() => bypass.listen(href, handler.gate), { onError: error => console.error("[cache]", error) });
+            safe.run(() => bypass.listen(undefined, handler.gate), { onError: error => console.error("[cache]", error) });
         };
 
         commands.run();
