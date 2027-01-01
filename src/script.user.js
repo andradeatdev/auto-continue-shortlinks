@@ -1298,7 +1298,7 @@ const bypass = {
         /^(\w+\.)?gdflix\.(\w+)$/,
         /^(\w+\.)?gdlink\.(\w+)$/,
         "mega.nz",
-        "vik1ngfile.site",
+        "vik1ngf1le.site",
         "vikingfile.com",
         "vik1ngf1le.online",
         "pahe.plus",
@@ -1373,7 +1373,8 @@ const bypass = {
         "mocha.my",
         "letsupload.io",
         "upaste.top",
-        /^(?:[\w-]+\.)*bunkr\.(?:cr|at|pk|si|site|lv|sx|black|by)$/,
+        // eslint-disable-next-line sonarjs/regex-complexity
+        /^(?:[\w-]+\.)*bunkr\.(?:cr|fi|pk|ax|si|is|ws|lu|lv|bi|cm|ci|ac|at|black|by|cx|media|red|ph|ps|ru|site|sk|sx)$/,
         "vidoza.net",
         "voe.sx",
         "www.uploadedpremiumlink.net",
