@@ -964,8 +964,11 @@ const frame = {
     watcher: undefined,
 
     scope(install) {
-        safe.run(() => install(win));
-        this.installers.add(install);
+        if (!this.installers.has(install)) {
+            this.installers.add(install);
+            safe.run(() => install(win));
+        }
+
         return this.capture();
     },
 
@@ -990,6 +993,8 @@ const frame = {
     },
 
     patch(realm, prototype, names) {
+        if (!prototype) return;
+
         for (const name of names) {
             if (typeof prototype[name] !== "function") continue;
 
@@ -1012,8 +1017,8 @@ const frame = {
             [Range, ["insertNode", "surroundContents"]],
         ];
 
-        for (const [{ prototype }, names] of methods) {
-            this.patch(realm, prototype, names);
+        for (const [ctor, names] of methods) {
+            if (ctor) this.patch(realm, ctor.prototype, names);
         }
 
         for (const name of ["innerHTML", "outerHTML"]) {
@@ -1039,12 +1044,17 @@ const frame = {
     capture() {
         if (this.watcher) return this.watcher;
 
+        this.visit(win);
+
         this.watcher = handle.make({
             stop: () => {
                 for (const item of this.handles) item.stop();
+
+                this.handles.length = 0;
+                this.seen = new WeakSet();
+                this.watcher = undefined;
             },
         });
-        this.visit(win);
 
         return this.watcher;
     },
