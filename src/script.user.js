@@ -68,7 +68,9 @@ const safe = {
     },
 
     timeout(fn, ms) {
-        this.signal(ms).onabort = () => fn();
+        const signal = this.signal(ms);
+        signal.onabort = fn;
+        return signal;
     },
 
     sleep(ms) {
