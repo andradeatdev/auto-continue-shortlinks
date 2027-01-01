@@ -1893,8 +1893,9 @@ const generics = {
                 const res = await net.post(dest.href, event.formData, { redirect: "manual" });
                 const header = /^location:\s*([^\n]+)/im.exec(res.raw?.responseHeaders)?.[1];
                 const url = header ?? res.url;
+                const final = await bypass.follow(url);
 
-                const destination = safe.url(url);
+                const destination = safe.url(final);
                 if (destination) bypass.save(destination);
             });
         },
@@ -1906,6 +1907,8 @@ const generics = {
         },
     },
 };
+
+// ===== shortlinks: multi =====
 
 domains.add(["tpi.li", "oii.la", "srnky.com", "clksz.com", "aii.sh"], generics.antiadbcore, generics.pahe, generics.visible, {
     shortlink: bypass.slug,
