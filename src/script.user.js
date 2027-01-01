@@ -280,13 +280,30 @@ const storage = {
 const config = {
     stages: ["cache", "patcher", "continue"],
 
-    read(key, { local = false } = {}) {
-        return local ? storage.local().get(key, true) : storage.get(key, true);
+    options: {
+        useCache: { label: "cache", default: true },
+        useContinue: { label: "continue", default: true },
+        useContinueHosts: {
+            label: "Hosts domains",
+            default: false,
+            parent: "useContinue",
+            when: ({ isHost }) => isHost,
+        },
+        usePatcher: { label: "patcher", default: true },
     },
 
-    enabled(key, { isHost = false } = {}) {
+    read(key, { local = false } = {}) {
+        const fallback = config.options[key].default;
+        return local ? storage.local().get(key, fallback) : storage.get(key, fallback);
+    },
+
+    enabled(key, context = {}) {
         if (!config.read(key) || !config.read(key, { local: true })) return false;
-        if (key === "useContinue" && isHost) return config.read("useContinueHosts");
+
+        for (const [name, { parent, when }] of Object.entries(config.options)) {
+            if (parent === key && when?.(context) && !config.read(name)) return false;
+        }
+
         return true;
     },
 
@@ -299,19 +316,22 @@ const config = {
 
     menu() {
         const sub = (key, name, local) => ({ key, name, local, value: config.read(key, { local }) });
-        return [
-            { key: "useCache", label: "cache", value: config.read("useCache"), children: [sub("useCache", "This domain", true)] },
-            {
-                key: "useContinue",
-                label: "continue",
-                value: config.read("useContinue"),
-                children: [
-                    sub("useContinue", "This domain", true),
-                    sub("useContinueHosts", "Hosts domains", false),
-                ],
-            },
-            { key: "usePatcher", label: "patcher", value: config.read("usePatcher"), children: [sub("usePatcher", "This domain", true)] },
-        ];
+        const options = Object.entries(config.options);
+        const items = [];
+
+        for (const [key, { label, parent }] of options) {
+            if (parent) continue;
+
+            const children = [sub(key, "This domain", true)];
+
+            for (const [name, option] of options) {
+                if (option.parent === key) children.push(sub(name, option.label, false));
+            }
+
+            items.push({ key, label, value: config.read(key), children });
+        }
+
+        return items;
     },
 
     get cache() {
