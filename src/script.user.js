@@ -2462,28 +2462,6 @@ domains.add("nerventualken.com", {
     },
 });
 
-domains.add("datanodes.to", {
-    group: "hosts",
-    continue() {
-        el.click("#method_free:not([disabled])");
-        el.click("[data-dl-free]");
-    },
-});
-
-domains.add("fuckingfast.co", {
-    group: "hosts",
-    continue() {
-        el.click(".link-button", { wait: 500 });
-    },
-});
-
-domains.add("filekeeper.net", {
-    group: "hosts",
-    continue() {
-        el.click("#download-button");
-    },
-});
-
 domains.add("linkvertise.com", {
     shortlink: /^\/(?:access\/)?\d+\/\w+$/,
     continue() {
@@ -2567,13 +2545,6 @@ domains.add("www.mirrored.to", {
     },
 });
 
-domains.add("www.nexusmods.com", {
-    group: "hosts",
-    continue() {
-        el.click("mod-file-download >>> .nxm-button-secondary-filled-weak");
-    },
-});
-
 domains.add("f95zone.to", {
     cache() {
         const params = new URLSearchParams(location.search);
@@ -2603,35 +2574,6 @@ domains.add("online-fix.me", generics.haste(), {
     },
 });
 
-domains.add("anon.to", {
-    group: "hosts",
-    continue() {
-        el.follow("a#continue[href]");
-    },
-});
-
-domains.add("devuploads.com", {
-    group: "hosts",
-    continue() {
-        el.click("[type='submit'][name='method_free']:not([disabled], [value*='Please wait'])", { wait: 1000, limit: 2 });
-        el.click(".dl-actions button[type='submit']", { wait: 1000 });
-        el.click(".dl-actions button.is-ready", { wait: 1000 });
-        el.click(".dl-actions a[href]", { wait: 1000, match: { text: "Download File" } });
-        el.click(".dl-actions a[href].is-ready", { wait: 1000, match: { text: "Download File" } });
-    },
-    patcher() {
-        el.hide(".dl-promo, .dl-promo-mini, section.card-pad, .signup-band");
-    },
-});
-
-domains.add("datavaults.co", {
-    group: "hosts",
-    continue() {
-        el.click("#original");
-        el.click(captcha.recaptcha("#downloadbtn:not([disabled])"));
-    },
-});
-
 domains.add("link.snipcash.com", generics.link, {
     shortlink: bypass.slug,
     continue() {
@@ -2651,14 +2593,6 @@ domains.add("topshare.in", {
     },
     patcher() {
         el.hide(".post-content-container, #normal");
-    },
-});
-
-domains.add("dailyuploads.net", generics.haste(), {
-    group: "hosts",
-    continue() {
-        el.click(".du-dl-opt.is-free");
-        el.click("#downloadbtn:not([disabled])");
     },
 });
 
@@ -2864,12 +2798,6 @@ domains.add("4us.indevs.in", {
     },
     patcher() {
         el.hide("#adblock-overlay");
-    },
-});
-
-domains.add(["mtc1.thehiddenatlas.in", "mtc1.questain.com"], {
-    continue() {
-        el.follow("#check-redirect-main-button[data-view-url]", { attr: "data-view-url" });
     },
 });
 
@@ -3133,16 +3061,6 @@ domains.add("nitroflare.com", {
     },
 });
 
-domains.add(["megaup.net", "download.megaup.net"], {
-    group: "hosts",
-    patcher() {
-        hook.haste();
-    },
-    continue() {
-        el.click(".download-timer .btn--primary");
-        el.click("#btndownload", { wait: 500 });
-    },
-});
 
 domains.add("ddownload.com", generics.visible, {
     group: "hosts",
