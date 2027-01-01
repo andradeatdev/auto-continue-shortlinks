@@ -12,6 +12,7 @@
 // From: Captchas pages
 // @exclude-match      https://challenges.cloudflare.com/*
 // @exclude-match      https://newassets.hcaptcha.com/*
+// @exclude-match      https://www.google.com/recaptcha/*
 // 
 // @run-at             document-start
 // @icon               https://www.google.com/s2/favicons?domain=pahe.ink
