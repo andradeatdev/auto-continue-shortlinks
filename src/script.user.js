@@ -2736,43 +2736,6 @@ domains.add("flycutlink.com", {
     },
 });
 
-domains.add(["pixq.online", "xdue.online"], {
-    continue() {
-        el.scroll("#wait-cta");
-        el.click(".btn-primary:not([disabled])");
-        el.click("#wait-cta button[type='button']", { wait: 1000 });
-
-        el.find("#wait-cta p.font-bold").then(async node => {
-            const match = /\d+\s*(?:[+\-*])\s*\d+/.exec(node.textContent);
-            if (!match) return;
-
-            // eslint-disable-next-line sonarjs/code-eval
-            const result = new Function(`return (${match[0]})`)();
-            const input = await el.find("form input.field");
-            input.value = result;
-
-            el.click("form button[type='submit']");
-        });
-    },
-    patcher() {
-        el.hide("section");
-
-        hook.construct(win, "Promise", ({ args, call }) => {
-            const [executor, ...rest] = args;
-            if (typeof executor !== "function") return call();
-
-            const wrapper = (resolve, reject) => {
-                const resolveMod = (value) => {
-                    if (value === false) return resolve(true);
-                    return resolve(value);
-                };
-                return executor(resolveMod, reject);
-            };
-            return call([wrapper, ...rest]);
-        });
-    },
-});
-
 domains.add("www.sub2get.com", {
     continue() {
         el.follow("#butunlock #updateHiddenUnlocks[href]");
@@ -2878,20 +2841,6 @@ domains.add("shortlink.click", {
 domains.add("imagec.at", {
     continue() {
         el.click("#slg-continue:not([disabled])", { limit: 20 });
-    },
-});
-
-domains.add("down.mdiaload.com", generics.antiadbcore, {
-    group: "hosts",
-    continue() {
-        el.click("input[name='method_free'][type='submit']");
-        el.scroll(".download-option-btn");
-
-        el.find("#countdown", { match: { text: /[\t\n]0[\t\n]+/ } }).then(() => [
-            el.click(captcha.turnstile(".download-option-btn button")),
-        ]);
-
-        el.click("a.btn-dow[href*='/files/']");
     },
 });
 
