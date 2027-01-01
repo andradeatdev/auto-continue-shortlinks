@@ -1424,43 +1424,58 @@ const bypass = {
         /^(?:[\w-]+\.)*nicepaste\.com$/,
         "mixdrop.ag",
         "mixdrop.co",
+        "filekiwi.io",
+        "suvobox.com",
     ],
 
     trusted(hostname) {
         return this.domains.some(domain => matcher.value(hostname, domain, { exact: true }));
     },
 
-    async check(href) {
+    async destinations(href) {
         const { data } = await net.json("GET", `${bypass.url}/api/check?url=${encodeURIComponent(href)}`);
-        if (data?.status !== "ok" || !data.destination) return;
+        if (data?.status !== "ok") return [];
 
-        const url = new URL(data.destination);
-        if (url.href === location.href || !this.trusted(url.hostname)) return;
+        return data.destinations.filter(destination => this.trusted(new URL(destination).hostname));
+    },
 
-        navigation.navigate(url.href, { info: "bypass_link" });
+    async check(href) {
+        const [first, ...others] = await this.destinations(href);
+        if (!first || others.length > 0 || first === location.href) return;
+
+        navigation.navigate(first, { info: "bypass_link" });
+    },
+
+    async follow(url, limit = 10) {
+        if (!limit || this.trusted(new URL(url).hostname)) return url;
+
+        const result = await net.get(url, {
+            redirect: "manual",
+            headers: {
+                Referer: location.href,
+                "Sec-Fetch-Dest": "document",
+                "Sec-Fetch-Mode": "navigate",
+                "Sec-Fetch-Site": "same-origin",
+            },
+        });
+
+        const header = /^location:\s*(\S+)/im.exec(result.raw?.responseHeaders)?.[1];
+        const next = new URL(header ?? result.url, url).href;
+        if (next === url) return url;
+
+        return this.follow(next, limit - 1);
+    },
+
+    async resolve(shortlink, url) {
+        const final = await this.follow(url);
+        if (this.trusted(new URL(final).hostname)) return this.save(shortlink, final);
+
+        navigation.navigate(final, { info: "bypass_link" });
     },
 
     listen(href, gate) {
         const shortlink = href ?? sessionStorage.getItem("acs-shortlink");
         if (!shortlink) return;
-
-        const follow = async (destination) => {
-            const result = await net.get(destination, {
-                headers: {
-                    Referer: location.href,
-                    "Sec-Fetch-Dest": "document",
-                    "Sec-Fetch-Mode": "navigate",
-                    "Sec-Fetch-Site": "same-origin",
-                },
-            });
-
-            const final = new URL(result.url);
-            if (!this.trusted(final.hostname)) {
-                navigation.navigate(destination, { info: "bypass_link" });
-                return;
-            }
-            await this.save(shortlink, final.href);
-        };
 
         navigation.addEventListener("navigate", event => {
             if (event.info === "bypass_link") return;
@@ -1477,7 +1492,7 @@ const bypass = {
 
             if (gate?.test(dest.pathname + dest.search)) {
                 event.preventDefault();
-                follow(dest.href);
+                this.resolve(shortlink, dest.href);
             }
         });
     },
@@ -1491,6 +1506,12 @@ const bypass = {
     },
 
     async save(hrefOrDest, destination) {
+        if (Array.isArray(destination)) {
+            const { data, error } = await net.json("POST", `${bypass.url}/api/save`, { shortlink: hrefOrDest, destinations: destination });
+            if (data?.status !== "ok") console.error(data ?? error);
+            return;
+        }
+
         const options = destination && typeof destination === "object" ? destination : undefined;
         const hasExplicit = typeof destination === "string";
         const href = hasExplicit ? hrefOrDest : sessionStorage.getItem("acs-shortlink");
