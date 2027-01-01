@@ -6,6 +6,7 @@
 
 | Host | speeds up the timer | uses the cache |
 | ---- | :--------: | :--------: |
+| 1fichier.com | — | — |
 | 4us.indevs.in | — | — |
 | adfoc.us | — | — |
 | aii.sh | — | ✅ |
@@ -25,11 +26,13 @@
 | boost.ink | — | — |
 | bst.gg | — | — |
 | business.hairmova.com | — | — |
+| bzzhr.to | — | — |
 | clksz.com | — | ✅ |
 | cloud.unblockedgames.world | — | — |
 | cloudfam.io | — | — |
 | cloudhostt.com | ✅ | — |
 | coinclix.co | — | — |
+| cpmlink.net | — | ✅ |
 | crm.urlwebsite.com | — | — |
 | cuttty.com | — | ✅ |
 | dailyuploads.net | ✅ | — |
@@ -81,7 +84,8 @@
 | jobs.jobsady.com | ✅ | — |
 | jobzhub.store | — | — |
 | katfile.co | — | — |
-| www.keeplinks.org | — | — |
+| www.keeplinks.org | — | ✅ |
+| leaksbb.com | — | ✅ |
 | linegee.net | — | ✅ |
 | link.snipcash.com | — | ✅ |
 | link4m.net | — | — |
@@ -123,8 +127,10 @@
 | psarips.is | — | ✅ |
 | rapidgator.net | — | — |
 | rekonise.com | — | ✅ |
+| romenix.net | ✅ | ✅ |
 | safefileku.com | ✅ | — |
 | safelinkearn.com | — | — |
+| send.now | — | — |
 | sfl.gl | — | ✅ |
 | shortlink.click | — | — |
 | shortxlinks.com | — | — |
@@ -152,6 +158,8 @@
 | uploady.io | — | — |
 | usersdrive.com | — | — |
 | vexfile.com | — | — |
+| vik1ngf1le.com | — | — |
+| vik1ngf1le.online | — | — |
 | xdue.online | — | — |
 | xut.io | — | — |
 | zdrive.to | — | — |

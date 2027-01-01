@@ -91,7 +91,7 @@ GPL-3.0, © 2024-2026 hdyzen (andradeatdev). Cópias, modificações e redistrib
 [badge-installs]: https://img.shields.io/greasyfork/dt/593212?style=flat-square&label=instala%C3%A7%C3%B5es
 [badge-rating]: https://img.shields.io/greasyfork/rating-count/593212?style=flat-square&label=rating
 [badge-license]: https://img.shields.io/github/license/andradeatdev/auto-continue-shortlinks?style=flat-square&logo=gnu
-[badge-hosts]: https://img.shields.io/badge/hosts-148%20suportados-2EA44F?style=flat-square
+[badge-hosts]: https://img.shields.io/badge/hosts-157%20suportados-2EA44F?style=flat-square
 [greasyfork]: https://greasyfork.org/scripts/593212
 [violentmonkey]: https://violentmonkey.github.io/
 [hosts]: docs/HOSTS.pt-BR.md
