@@ -660,17 +660,14 @@ const hook = {
     define(owner, property, input) {
         const orig = hook.descriptor(owner, property);
         const { get, set } = input;
-        const isConstant = "value" in input;
-        const isCustom = isConstant || Boolean(get);
 
         const undo = proxy.swap(owner, property, () => Object.defineProperty(owner, property, {
             configurable: true,
             enumerable: orig.desc?.enumerable ?? true,
             get() {
-                if (!isCustom) return orig.get(this);
-                if (isConstant) return input.value;
-
-                return get.call(this, () => orig.get(this), this);
+                if ("value" in input) return input.value;
+                if (get) return get.call(this, () => orig.get(this), this);
+                return orig.get(this);
             },
             set(value) {
                 if (!set) { orig.set(this, value); return; }
@@ -689,11 +686,11 @@ const hook = {
     },
 
     get(owner, property, fn) {
-        return hook.define(owner, property, { get: (getter, self) => fn(getter, self) });
+        return hook.define(owner, property, { get: fn });
     },
 
     set(owner, property, fn) {
-        return hook.define(owner, property, { set: (value, setter, self) => fn(value, setter, self) });
+        return hook.define(owner, property, { set: fn });
     },
 
     const(owner, property, value) {
