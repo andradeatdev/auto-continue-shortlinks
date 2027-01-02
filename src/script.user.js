@@ -523,6 +523,17 @@ const proxy = {
             return handle.make({ applied: false });
         }
 
+        traps.setPrototypeOf = (current, prototype) => {
+            const { originals } = proxy.state();
+            const original = originals.get(current) ?? current;
+
+            for (let link = prototype; link; link = Object.getPrototypeOf(link)) {
+                if (link === current || originals.get(link) === original) return false;
+            }
+
+            return Reflect.setPrototypeOf(current, prototype);
+        };
+
         const undo = proxy.swap(owner, property, (own) => {
             const wrapped = new Proxy(target, traps);
             proxy.conceal(wrapped, target);
