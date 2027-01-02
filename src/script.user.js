@@ -2903,11 +2903,11 @@ domains.add("cpmlink.net", {
 domains.add(["upfilesgo.com", "upfiles.com"], {
     group: "hosts",
     continue() {
-        el.watch("form#free-download-form", node => node.submit());
-        el.watch(`form#file-captcha${captcha.turnstile()}`, node => node.submit());
-        el.click("#go-link[data-ladder-state='open'] #link-button");
+        el.watch("[data-ladder-state='open'] form#free-download-form", node => node.submit());
+        el.click("[data-ladder-state='open'] #link-button");
     },
     patcher() {
+        hook.construct(win, "Promise", () => Promise.resolve());
         hook.trap(win, "vhit.detectAdblock", () => false);
         hook.apply(win.JSON, "stringify", ({ call }) => {
             const result = call();
