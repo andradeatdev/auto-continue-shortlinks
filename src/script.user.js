@@ -1800,6 +1800,15 @@ const generics = {
     },
     antiadbcore: {
         patcher() {
+            const hosts = ["pagead2.googlesyndication.com", "s.amazon-adsystem.com", "www.googleadservices.com"];
+
+            hook.apply(win, "fetch", ({ args, call }) => {
+                const isAd = typeof args[0] === "string" && hosts.some(h => args[0].includes(h));
+                const isNoCors = args?.[1]?.mode === "no-cors";
+                if (isAd && isNoCors) args[0] = "https://httpbin.org/get";
+                return call();
+            });
+
             // const AD_REGEX = /pagead2.googlesyndication.com|securepubads.g.doubleclick.net|googletagservices.com|s.amazon-adsystem.com|googleadservices.com/;
 
             // hook.apply(win, "fetch", ({ target, args: [url], call }) => {
