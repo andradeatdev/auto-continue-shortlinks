@@ -596,15 +596,8 @@ const proxy = {
 
         const proto = ctor.prototype;
         const native = proto.toString;
-        const { toString } = {
-            toString() {
-                return native.call(bag.originals.get(this) ?? this);
-            },
-        };
-
-        Object.defineProperties(toString, {
-            name: { value: "toString", writable: false, enumerable: false, configurable: true },
-            length: { value: 0, writable: false, enumerable: false, configurable: true },
+        const toString = new Proxy(native, {
+            apply: (target, self, args) => Reflect.apply(target, bag.originals.get(self) ?? self, args),
         });
 
         bag.originals.set(toString, native);
@@ -638,7 +631,7 @@ const proxy = {
 
             const undo = proxy.swap(realmOwner, entry.property, (own) => {
                 const wrapped = new Proxy(realmTarget, entry.traps);
-                bag.originals.set(wrapped, realmTarget);
+                bag.originals.set(wrapped, bag.originals.get(realmTarget) ?? realmTarget);
 
                 if (own && "value" in own) Object.defineProperty(realmOwner, entry.property, { ...own, value: wrapped });
                 else realmOwner[entry.property] = wrapped;
