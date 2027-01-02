@@ -2238,8 +2238,14 @@ domains.add("pahe.ink", generics.antiadbcore, generics.pahe, {
 
 domains.add("linegee.net", generics.antiadbcore, generics.pahe, generics.xxc, {
     shortlink: bypass.slug,
-    continue() {
-        el.click(".btn-primary", { wait: 4000 });
+    async continue() {
+        const re = /location\.href\s*=\s*atob\(\s*['"]([^'"]+)['"]/;
+        const script = await el.find("script", { match: { text: re } });
+
+        const match = re.exec(script.textContent);
+        if (!match) return;
+
+        safe.timeout(() => location.assign(atob(match[1])), 4000);
     },
 });
 
